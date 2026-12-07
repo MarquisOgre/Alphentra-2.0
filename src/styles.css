@@ -34,3 +34,49 @@
  .sidebar nav button{min-height:30px;padding:5px 8px;font-size:9px}
  .signout{padding:7px}
 }
+
+/* Overview dashboard */
+.bridge-banner{display:flex;align-items:center;gap:16px;padding:19px 20px;border:1px solid #28515b;border-radius:11px;background:linear-gradient(105deg,#102d38,#102235);margin-bottom:18px}
+.bridge-symbol{width:42px;height:42px;display:grid;place-items:center;flex:0 0 42px;border:1px solid #28646a;background:#153c45;border-radius:10px;color:#49d9c8}
+.bridge-copy{display:flex;flex:1;flex-direction:column;gap:5px}
+.bridge-copy>b{font:600 13px Manrope}
+.bridge-copy>p{line-height:1.55}
+.bridge-banner>button,.panel-heading>button{display:flex;align-items:center;gap:7px;background:transparent;border:1px solid #347079;color:#8ce4d9;border-radius:7px;padding:9px 12px;font-size:10px;white-space:nowrap}
+.status-pill{display:inline-flex;align-items:center;gap:6px;width:max-content;font-size:8px;letter-spacing:1px;font-weight:700}
+.status-offline{color:#f1b879}
+.status-pill i,.connection-footer i{width:6px;height:6px;border-radius:50%;background:#e6a34e;display:inline-block}
+.overview-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.overview-stat{position:relative;min-height:133px;padding:15px;text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:7px;background:#101d2d;border:1px solid #20344a;border-radius:10px}
+.overview-stat:hover{border-color:#287c74}
+.stat-icon{position:absolute;right:14px;top:14px;color:#43cdbd}
+.stat-icon svg{width:18px;height:18px}
+.stat-label{font-size:8px;letter-spacing:1.1px;color:#8da2b8;font-weight:700}
+.overview-stat strong{font:700 25px Manrope;color:#eaf2f8;margin-top:4px}
+.overview-stat small{font-size:9px;color:#8196ab}
+.overview-grid{display:grid;grid-template-columns:1.25fr 1fr;gap:14px}
+.overview-panel{min-width:0;background:#101d2d;border:1px solid #20344a;border-radius:10px;padding:17px}
+.panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.panel-heading h2{font-size:13px;margin:0 0 5px}
+.panel-heading p{font-size:9px;line-height:1.5}
+.panel-heading>button{padding:7px 9px;border-color:#2b465b;font-size:9px}
+.empty-state{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:22px}
+.empty-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#17313b;color:#4bd4c4;margin-bottom:12px}
+.empty-state>b,.performance-empty>b{font:600 11px Manrope}
+.empty-state>p,.performance-empty>p{max-width:330px;font-size:9px;line-height:1.6;margin-top:7px}
+.empty-state>button{margin-top:14px;padding:8px 12px;background:#143d43;border:1px solid #286b69;border-radius:6px;color:#80e1d5;font-size:9px}
+.connection-empty{display:flex;align-items:center;gap:12px;padding:25px 8px;color:#4bd4c4}
+.connection-empty>svg{width:25px;height:25px}
+.connection-empty div{display:grid;gap:5px}
+.connection-empty b{font:600 10px Manrope;color:#dce7f0}
+.connection-empty small{font-size:9px;color:#8398ad;line-height:1.5}
+.connection-footer{display:flex;justify-content:space-between;border-top:1px solid #20344a;padding:12px 4px 2px;font-size:9px;color:#91a3b8}
+.connection-footer span{display:flex;align-items:center;gap:7px}
+.connection-footer b{color:#efbd83;font-weight:500}
+.performance-empty{min-height:155px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:18px}
+.performance-empty>svg{color:#48cdbc;width:26px;height:26px;margin-bottom:12px}
+.activity-empty{min-height:155px;display:flex;align-items:center;justify-content:center;gap:10px;color:#8499ae;font-size:10px}
+.activity-empty svg{width:19px;color:#48cdbc}
+.live-label{font-size:8px;letter-spacing:1px;color:#7e9bad}
+@media(max-width:1100px){.overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:800px){.overview-grid{grid-template-columns:1fr}}
+@media(max-width:650px){.bridge-banner{align-items:flex-start;flex-wrap:wrap}.bridge-banner>button{margin-left:58px}.overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.overview-stat{min-height:120px}}
