@@ -1,0 +1,3 @@
+-- Test reports are populated by trusted MT5 Bridge ingestion only.
+-- Authenticated users have read-only access through the existing RLS policies.
+-- Keep result writes restricted to service_role until the signed Bridge ingestion endpoint is implemented.
