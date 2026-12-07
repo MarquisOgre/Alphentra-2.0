@@ -130,7 +130,7 @@ export default function AuthGate() {
   const isAdmin = role === 'admin' || role === 'super_admin'
   if (role === 'unverified') return <AuthFrame><AuthCard><Brand/><h1>Access verification unavailable</h1><p>Your permissions could not be checked. No privileged workspace has been opened.</p><button className="auth-submit" onClick={()=>window.location.reload()}>Retry verification</button><button className="auth-text-button" onClick={signOut}>Sign out</button></AuthCard></AuthFrame>
   if (wantsAdmin && !isAdmin) return <AuthFrame><AuthCard><Brand/><h1>Admin access required</h1><p>This account does not have administrator permissions.</p><button className="auth-submit" onClick={()=>{window.history.replaceState({},'','/app');window.location.reload()}}>Go to customer workspace</button><button className="auth-text-button" onClick={signOut}>Sign out</button></AuthCard></AuthFrame>
-  return <WorkspaceApp initialArea={wantsAdmin?'admin':'customer'} canAccessAdmin={isAdmin} userId={session.user.id} userEmail={session.user.email??''} onSignOut={signOut}/>
+  return <WorkspaceApp initialArea={wantsAdmin?'admin':'customer'} canAccessAdmin={isAdmin} userId={session.user.id} userEmail={session.user.email??''} isCreator={role==='creator'} onSignOut={signOut}/>
 }
 
 function Brand(){return <div className="auth-brand"><div className="brand-mark">A</div><div className="brand-copy"><strong>ALPHENTRA</strong><span>TRADE BEYOND LIMITS.</span></div></div>}
