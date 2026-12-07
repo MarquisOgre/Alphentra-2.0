@@ -1,52 +1,34 @@
-import { useState } from 'react'
-import { Activity, ArrowUpRight, Bell, Bot, Boxes, ClipboardCheck, CreditCard, Gauge, LayoutDashboard, LockKeyhole, Network, Package, Settings, ShieldCheck, Users, Wallet, Workflow } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Activity, ArrowUpRight, Bell, Bot, Boxes, ClipboardCheck, CreditCard, Gauge, LayoutDashboard, LockKeyhole, Network, Package, Search, Settings, ShieldCheck, Users, Wallet, Workflow } from 'lucide-react'
+import { supabase } from './lib/supabase'
 
-type Area = 'customer' | 'admin'
-const customerItems = [
-  ['Overview', LayoutDashboard], ['Official EAs', Boxes], ['EA Marketplace', Package],
-  ['EA Builder', Workflow], ['AI EA Builder', Bot], ['Testing Centre', ClipboardCheck],
-  ['Test Reports', ClipboardCheck], ['My EAs', Boxes], ['MT5 Accounts', Network],
-  ['Alphentra Bridge', Activity], ['Subscriptions', CreditCard], ['Revenue', Wallet], ['Referrals', Users],
-] as const
-const adminItems = [
-  ['Admin Overview', Gauge], ['Users & Roles', Users], ['Official EAs', Boxes],
-  ['Marketplace Review', Package], ['Builders & AI', Bot], ['Testing Jobs', ClipboardCheck],
-  ['License Manager', LockKeyhole], ['Subscriptions', CreditCard], ['MT5 & Bridge', Network],
-  ['Revenue & Payouts', Wallet], ['Notifications', Bell], ['Audit Logs', ShieldCheck], ['Platform Settings', Settings],
-] as const
+type Area='customer'|'admin'
+type Profile={id:string;email:string;display_name:string|null;created_at:string}
+type UserRole={user_id:string;role:string}
+const customerItems=[['Overview',LayoutDashboard],['Official EAs',Boxes],['EA Marketplace',Package],['EA Builder',Workflow],['AI EA Builder',Bot],['Testing Centre',ClipboardCheck],['Test Reports',ClipboardCheck],['My EAs',Boxes],['MT5 Accounts',Network],['Alphentra Bridge',Activity],['Subscriptions',CreditCard],['Revenue',Wallet],['Referrals',Users],['My Profile',Users]] as const
+const adminItems=[['Admin Overview',Gauge],['Users & Roles',Users],['Official EAs',Boxes],['Marketplace Review',Package],['Builders & AI',Bot],['Testing Jobs',ClipboardCheck],['License Manager',LockKeyhole],['Subscriptions',CreditCard],['MT5 & Bridge',Network],['Revenue & Payouts',Wallet],['Notifications',Bell],['Audit Logs',ShieldCheck],['Platform Settings',Settings]] as const
 
-export function WorkspaceApp({ initialArea, canAccessAdmin, onSignOut }: { initialArea: Area; canAccessAdmin: boolean; onSignOut: () => void }) {
-  const [area,setArea]=useState<Area>(initialArea)
-  const [active,setActive]=useState(initialArea==='admin'?'Admin Overview':'Overview')
-  const items=area==='admin'?adminItems:customerItems
-  const descriptions:Record<string,string>={
-    Overview:'Your MT5 automation workspace at a glance.',
-    'Admin Overview':'Manage Alphentra operations, products and platform access.',
-    'Official EAs':'Explore and manage Expert Advisors developed by Alphentra.',
-    'EA Marketplace':'Discover MT5 automation products from independent creators.',
-    'EA Builder':'Create Expert Advisors using visual strategy components.',
-    'AI EA Builder':'Turn strategy descriptions into MQL5 implementations.',
-    'Testing Centre':'Validate Expert Advisors using MT5 testing workflows.',
-    'Test Reports':'Review backtest, forward-test, demo and verified live results.',
-    'Alphentra Bridge':'Connect local MetaTrader 5 terminals.',
-  }
-  function changeArea(next:Area){setArea(next);setActive(next==='admin'?'Admin Overview':'Overview');window.history.replaceState({},'',next==='admin'?'/admin':'/app')}
-  return <div className="workspace">
-    <aside className="sidebar">
-      <div className="brand"><div className="brand-mark">A</div><div><b>ALPHENTRA</b><small>TRADE BEYOND LIMITS.</small></div></div>
-      <div className="area-tabs"><button className={area==='customer'?'selected':''} onClick={()=>changeArea('customer')}>Workspace</button>{canAccessAdmin&&<button className={area==='admin'?'selected':''} onClick={()=>changeArea('admin')}>Admin</button>}</div>
-      <div className="nav-caption">{area==='admin'?'CONTROL CENTRE':'YOUR WORKSPACE'}</div>
-      <nav>{items.map(([name,Icon])=><button key={name} className={active===name?'nav-active':''} onClick={()=>setActive(name)}><Icon size={17}/>{name}</button>)}</nav>
-      <button className="signout" onClick={onSignOut}>Sign out</button>
-    </aside>
-    <main className="content">
-      <header className="topbar"><span>Alphentra <i>/</i> {area==='admin'?'Admin Control Centre':'Workspace'}</span><span className="status"><b/> {area==='admin'?'ADMIN CONSOLE':'MT5 WORKSPACE'}</span></header>
-      <section className="page">
-        <div className="eyebrow">{area==='admin'?'CONTROL CENTRE':'YOUR WORKSPACE'}</div>
-        <div className="title-row"><div><h1>{active}</h1><p>{descriptions[active]??'Manage and monitor this area of Alphentra.'}</p></div><span className="badge">ALPHENTRA 2.0</span></div>
-        {active==='Overview'?<><div className="banner"><Activity/><div><b>Connect your MT5 environment</b><p>Install and connect Alphentra Bridge to manage your Expert Advisors.</p></div><button onClick={()=>setActive('Alphentra Bridge')}>Set up Bridge <ArrowUpRight size={15}/></button></div><h2>Workspace modules</h2><div className="cards">{customerItems.slice(1,7).map(([name,Icon])=><button className="card" key={name} onClick={()=>setActive(name)}><Icon/><b>{name}</b><span>Open module <ArrowUpRight size={14}/></span></button>)}</div></>:active==='Admin Overview'?<><div className="banner"><ShieldCheck/><div><b>Administrator workspace</b><p>Manage customers, EAs, subscriptions, licensing and platform operations.</p></div><span className="badge">ROLE VERIFIED</span></div><h2>Administration modules</h2><div className="cards">{adminItems.slice(1,7).map(([name,Icon])=><button className="card" key={name} onClick={()=>setActive(name)}><Icon/><b>{name}</b><span>Open module <ArrowUpRight size={14}/></span></button>)}</div></>:<div className="placeholder"><ShieldCheck/><h2>{active}</h2><p>This module is included in the Alphentra 2.0 build plan. Customer and administrator workflows will be implemented together and connected to verified Supabase data.</p><span>Foundation mapped · Implementation pending</span></div>}
-        <footer>ALPHENTRA 2.0 <span>MT5 AUTOMATION ECOSYSTEM</span></footer>
-      </section>
-    </main>
-  </div>
+export function WorkspaceApp({initialArea,canAccessAdmin,userId,userEmail,onSignOut}:{initialArea:Area;canAccessAdmin:boolean;userId:string;userEmail:string;onSignOut:()=>void}){
+ const [area,setArea]=useState<Area>(initialArea)
+ const [active,setActive]=useState(initialArea==='admin'?'Admin Overview':'Overview')
+ const items=area==='admin'?adminItems:customerItems
+ const [profiles,setProfiles]=useState<Profile[]>([])
+ const [roles,setRoles]=useState<UserRole[]>([])
+ const [profileName,setProfileName]=useState('')
+ const [profileBusy,setProfileBusy]=useState(false)
+ const [profileMessage,setProfileMessage]=useState('')
+ const [profileError,setProfileError]=useState('')
+ const [userSearch,setUserSearch]=useState('')
+ const [dataLoading,setDataLoading]=useState(false)
+ const [dataError,setDataError]=useState('')
+ const descriptions:Record<string,string>={Overview:'Your MT5 automation workspace at a glance.','Admin Overview':'Manage Alphentra operations, products and platform access.','Official EAs':'Explore and manage Expert Advisors developed by Alphentra.','EA Marketplace':'Discover MT5 automation products from independent creators.','EA Builder':'Create Expert Advisors using visual strategy components.','AI EA Builder':'Turn strategy descriptions into MQL5 implementations.','Testing Centre':'Validate Expert Advisors using MT5 testing workflows.','Test Reports':'Review backtest, forward-test, demo and verified live results.','Alphentra Bridge':'Connect local MetaTrader 5 terminals.','My Profile':'Manage your account profile.','Users & Roles':'Review registered users and their assigned platform roles.'}
+ useEffect(()=>{if(!supabase)return;let alive=true;supabase.from('profiles').select('display_name').eq('id',userId).maybeSingle().then(({data})=>{if(alive)setProfileName(data?.display_name??'')});return()=>{alive=false}},[userId])
+ useEffect(()=>{if(!supabase||active!=='Users & Roles'||!canAccessAdmin)return;let alive=true;setDataLoading(true);setDataError('');Promise.all([supabase.from('profiles').select('id,email,display_name,created_at').order('created_at',{ascending:false}).limit(250),supabase.from('user_roles').select('user_id,role')]).then(([p,r])=>{if(!alive)return;if(p.error||r.error)setDataError('Could not load user records. Check administrator permissions and retry.');else{setProfiles((p.data??[]) as Profile[]);setRoles((r.data??[]) as UserRole[])}setDataLoading(false)});return()=>{alive=false}},[active,canAccessAdmin])
+ const visibleProfiles=useMemo(()=>profiles.filter(p=>(p.email+' '+(p.display_name??'')).toLowerCase().includes(userSearch.toLowerCase())),[profiles,userSearch])
+ async function saveProfile(e:React.FormEvent){e.preventDefault();if(!supabase)return;setProfileBusy(true);setProfileMessage('');setProfileError('');const {error}=await supabase.from('profiles').update({display_name:profileName.trim(),updated_at:new Date().toISOString()}).eq('id',userId);setProfileBusy(false);if(error)setProfileError(error.message);else setProfileMessage('Profile updated successfully.')}
+ function changeArea(next:Area){setArea(next);setActive(next==='admin'?'Admin Overview':'Overview');window.history.replaceState({},'',next==='admin'?'/admin':'/app')}
+ return <div className="workspace"><aside className="sidebar"><div className="brand"><div className="brand-mark">A</div><div><b>ALPHENTRA</b><small>TRADE BEYOND LIMITS.</small></div></div><div className="area-tabs"><button className={area==='customer'?'selected':''} onClick={()=>changeArea('customer')}>Workspace</button>{canAccessAdmin&&<button className={area==='admin'?'selected':''} onClick={()=>changeArea('admin')}>Admin</button>}</div><div className="nav-caption">{area==='admin'?'CONTROL CENTRE':'YOUR WORKSPACE'}</div><nav>{items.map(([name,Icon])=><button key={name} className={active===name?'nav-active':''} onClick={()=>setActive(name)}><Icon size={17}/>{name}</button>)}</nav><button className="signout" onClick={onSignOut}>Sign out</button></aside>
+ <main className="content"><header className="topbar"><span>Alphentra <i>/</i> {area==='admin'?'Admin Control Centre':'Workspace'}</span><span className="status"><b/> {area==='admin'?'ADMIN CONSOLE':'MT5 WORKSPACE'}</span></header><section className="page"><div className="eyebrow">{area==='admin'?'CONTROL CENTRE':'YOUR WORKSPACE'}</div><div className="title-row"><div><h1>{active}</h1><p>{descriptions[active]??'Manage and monitor this area of Alphentra.'}</p></div><span className="badge">ALPHENTRA 2.0</span></div>
+ {active==='Overview'?<><div className="banner"><Activity/><div><b>Connect your MT5 environment</b><p>Install and connect Alphentra Bridge to manage your Expert Advisors.</p></div><button onClick={()=>setActive('Alphentra Bridge')}>Set up Bridge <ArrowUpRight size={15}/></button></div><h2>Workspace modules</h2><div className="cards">{customerItems.slice(1,7).map(([name,Icon])=><button className="card" key={name} onClick={()=>setActive(name)}><Icon/><b>{name}</b><span>Open module <ArrowUpRight size={14}/></span></button>)}</div></>:active==='Admin Overview'?<><div className="banner"><ShieldCheck/><div><b>Administrator workspace</b><p>Manage customers, EAs, subscriptions, licensing and platform operations.</p></div><span className="badge">ROLE VERIFIED</span></div><h2>Administration modules</h2><div className="cards">{adminItems.slice(1,7).map(([name,Icon])=><button className="card" key={name} onClick={()=>setActive(name)}><Icon/><b>{name}</b><span>Open module <ArrowUpRight size={14}/></span></button>)}</div></>:active==='My Profile'?<div className="profile-panel"><h2>Account details</h2><form className="profile-form" onSubmit={saveProfile}><label>Email address<input value={userEmail} disabled/></label><label>Display name<input value={profileName} onChange={e=>setProfileName(e.target.value)} maxLength={80} placeholder="Your name"/></label>{profileError&&<div className="auth-error">{profileError}</div>}{profileMessage&&<div className="auth-notice">{profileMessage}</div>}<button className="auth-submit" disabled={profileBusy}>{profileBusy?'Saving…':'Save profile'}</button></form><p className="profile-note">Your sign-in email is managed by Supabase Authentication.</p></div>:active==='Users & Roles'?<div className="users-panel"><div className="users-toolbar"><h2>Registered users</h2><div className="user-search"><Search size={15}/><input value={userSearch} onChange={e=>setUserSearch(e.target.value)} placeholder="Search name or email"/></div></div>{dataError&&<div className="auth-error">{dataError}</div>}{dataLoading?<p>Loading users…</p>:<div className="table-wrap"><table><thead><tr><th>USER</th><th>EMAIL</th><th>ROLE</th><th>JOINED</th></tr></thead><tbody>{visibleProfiles.map(p=><tr key={p.id}><td>{p.display_name||'—'}</td><td>{p.email}</td><td>{roles.filter(r=>r.user_id===p.id).map(r=>r.role.replace('_',' ')).join(', ')||'customer'}</td><td>{new Date(p.created_at).toLocaleDateString()}</td></tr>)}</tbody></table>{visibleProfiles.length===0&&<p className="empty-table">No matching users.</p>}</div>}<p className="profile-note">Role changes are intentionally disabled in this first release. They will be performed through an audited, server-authorized workflow.</p></div>:<div className="placeholder"><ShieldCheck/><h2>{active}</h2><p>This module is included in the Alphentra 2.0 build plan. Customer and administrator workflows will be implemented together and connected to verified Supabase data.</p><span>Foundation mapped · Implementation pending</span></div>}
+ <footer>ALPHENTRA 2.0 <span>MT5 AUTOMATION ECOSYSTEM</span></footer></section></main></div>
 }
