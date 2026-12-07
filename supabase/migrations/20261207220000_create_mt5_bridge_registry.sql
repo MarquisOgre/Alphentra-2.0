@@ -20,7 +20,7 @@ alter table public.mt5_bridges enable row level security;
 revoke all on public.mt5_bridges from anon, authenticated;
 grant select on public.mt5_bridges to authenticated;
 grant all on public.mt5_bridges to service_role;
-create policy "Users can view own MT5 bridges" on public.mt5_bridges for select to authenticated using ((select auth.uid()));
+create policy "Users can view own MT5 bridges" on public.mt5_bridges for select to authenticated using ((select auth.uid())=user_id);
 
 create table if not exists public.mt5_terminals (
   id uuid primary key default gen_random_uuid(),

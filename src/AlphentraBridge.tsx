@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Activity, AlertCircle, CheckCircle2, Clock3, Download, Monitor, RefreshCw, ShieldCheck, WifiOff } from 'lucide-react'
+import { Activity, AlertCircle, Monitor, RefreshCw, ShieldCheck, WifiOff } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 type BridgeRow={id:string;device_name:string;bridge_version:string|null;platform:string;status:string;last_seen_at:string|null;paired_at:string;revoked_at:string|null}
