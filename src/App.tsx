@@ -24,7 +24,6 @@ const adminNav = [
   { label: 'FINANCE', items: [{ name: 'Revenue & Payouts', icon: Wallet }, { name: 'Referral Programme', icon: Users }] },
   { label: 'SYSTEM', items: [{ name: 'Notifications', icon: Bell }, { name: 'Audit Logs', icon: ShieldCheck }, { name: 'Platform Settings', icon: Settings2 }] },
 ]
-
 const descriptions: Record<string, string> = {
   Overview: 'Your trading automation workspace at a glance.',
   'Official EAs': 'Explore Expert Advisors developed and maintained by Alphentra.',
@@ -137,7 +136,6 @@ function CustomerOverview() {
     <div className="notice-panel"><div className="notice-icon"><ShieldCheck size={18} /></div><div><strong>Verified performance only</strong><p>Alphentra will clearly distinguish backtested, forward-tested, demo and verified live results. No placeholder performance figures are presented as real trading results.</p></div></div>
   </>
 }
-
 function AdminOverview() {
   return <>
     <div className="admin-welcome"><div className="admin-welcome-icon"><ShieldCheck size={21} /></div><div><strong>Administrative workspace</strong><p>Manage the platform, customers, EA catalogue, subscriptions, licensing and operational controls.</p></div><span className="access-label">ROLE-GATED</span></div>
@@ -153,14 +151,12 @@ function AdminOverview() {
     <div className="notice-panel"><div className="notice-icon"><LockKeyhole size={18} /></div><div><strong>Admin authorization is not enabled by this UI scaffold</strong><p>Administrative access must be enforced by trusted Supabase roles and database policies. Hiding admin links in the browser is never treated as security.</p></div></div>
   </>
 }
-
 function ModuleCard({ icon: Icon, title, text, tag }: { icon: typeof Boxes; title: string; text: string; tag: string }) {
   return <button className="module-card" onClick={() => window.dispatchEvent(new CustomEvent('alphentra:navigate', { detail: title }))}>
     <div className="module-card-top"><div className="module-icon"><Icon size={18} /></div><span>{tag}</span></div>
     <strong>{title}</strong><p>{text}</p><div className="module-card-bottom"><span>Open module</span><ArrowUpRight size={15} /></div>
   </button>
 }
-
 function ModulePlaceholder({ title, area }: { title: string; area: Area }) {
   return <div className="empty-module">
     <div className="empty-module-icon"><Blocks size={23} /></div>
@@ -170,5 +166,4 @@ function ModulePlaceholder({ title, area }: { title: string; area: Area }) {
     <div className="empty-state-line"><span className="online-dot" /> Foundation scaffold in place <span className="empty-state-divider" /> Data integration pending</div>
   </div>
 }
-
 export default App
