@@ -243,3 +243,5 @@ footer { font-size: 9px; }
 .ai-request-main small{color:var(--muted);font-size:9px;white-space:nowrap}
 @media(max-width:900px){.ai-builder-layout{grid-template-columns:1fr}}
 @media(max-width:560px){.ai-request-main{flex-wrap:wrap}.ai-request-main b{flex-basis:100%}.ai-prompt-footer .ea-primary{width:100%;justify-content:center}}
+
+.brand-mark{position:relative;overflow:hidden}.brand-mark img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:10px;background:#0b1422}
