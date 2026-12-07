@@ -41,9 +41,9 @@ const descriptions: Record<string, string> = {
   'Admin Overview': 'Platform operations, health and administrative activity.',
 }
 
-function App() {
-  const [area, setArea] = useState<Area>(window.location.pathname.startsWith('/admin') ? 'admin' : 'customer')
-  const [active, setActive] = useState(area === 'admin' ? 'Admin Overview' : 'Overview')
+export function WorkspaceApp({ initialArea, onSignOut }: { initialArea: 'customer' | 'admin'; onSignOut: () => void }) {
+  const [area, setArea] = useState<Area>(initialArea)
+  const [active, setActive] = useState(initialArea === 'admin' ? 'Admin Overview' : 'Overview')
   const [collapsed, setCollapsed] = useState(false)
   const [mobileOpen, setMobileOpen] = useState(false)
   const nav = area === 'admin' ? adminNav : customerNav
@@ -101,7 +101,7 @@ function App() {
             <div className="environment-pill"><span className="environment-dot" /> {area === 'admin' ? 'ADMIN CONSOLE' : 'MT5 WORKSPACE'}</div>
             <button className="icon-button search-button" aria-label="Search"><Search size={18} /></button>
             <button className="icon-button notification-button" aria-label="Notifications"><Bell size={18} /><i /></button>
-            <div className="user-chip"><div className="avatar">A</div><div className="user-meta"><strong>Account</strong><span>{area === 'admin' ? 'Administrator view' : 'Customer workspace'}</span></div><ChevronDown size={15} /></div>
+            <button className="user-chip signout-chip" onClick={onSignOut}><div className="avatar">A</div><div className="user-meta"><strong>Sign out</strong><span>{area === 'admin' ? 'Administrator' : 'Customer workspace'}</span></div><ChevronDown size={15} /></button>
           </div>
         </header>
         <div className="page-content">
@@ -148,7 +148,7 @@ function AdminOverview() {
       <ModuleCard icon={LockKeyhole} title="License Manager" text="Manage activations, expiry and revocation." tag="ACCESS" />
       <ModuleCard icon={Wallet} title="Revenue & Payouts" text="Reconcile platform, creator and referral ledgers." tag="FINANCE" />
     </div>
-    <div className="notice-panel"><div className="notice-icon"><LockKeyhole size={18} /></div><div><strong>Admin authorization is not enabled by this UI scaffold</strong><p>Administrative access must be enforced by trusted Supabase roles and database policies. Hiding admin links in the browser is never treated as security.</p></div></div>
+    <div className="notice-panel"><div className="notice-icon"><LockKeyhole size={18} /></div><div><strong>Protected administrator workspace</strong><p>Your administrator role is verified through Supabase. Privileged actions will also be enforced by database policies and secure Edge Functions.</p></div></div>
   </>
 }
 function ModuleCard({ icon: Icon, title, text, tag }: { icon: typeof Boxes; title: string; text: string; tag: string }) {
@@ -166,4 +166,4 @@ function ModulePlaceholder({ title, area }: { title: string; area: Area }) {
     <div className="empty-state-line"><span className="online-dot" /> Foundation scaffold in place <span className="empty-state-divider" /> Data integration pending</div>
   </div>
 }
-export default App
+
