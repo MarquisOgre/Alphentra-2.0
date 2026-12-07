@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Activity, ArrowUpRight, Bell, Bot, Boxes, ClipboardCheck, CreditCard, Gauge, LayoutDashboard, LockKeyhole, Network, Package, Search, Settings, ShieldCheck, Users, Wallet, Workflow } from 'lucide-react'
+import { Activity, ArrowUpRight, Bell, Bot, Boxes, ClipboardCheck, CreditCard, Gauge, LayoutDashboard, LockKeyhole, Network, Package, Search, Settings, ShieldCheck, Users, Wallet, Workflow, ChevronDown, Copy, ExternalLink, RefreshCw, X } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import Marketplace from './Marketplace'
 import MarketplaceReview from './MarketplaceReview'
@@ -15,13 +15,16 @@ import EASubmissions from './EASubmissions'
 import EASubmissionForm from './EASubmissionForm'
 import MyProfile from './MyProfile'
 
-type EthereumProvider={request:(args:{method:string;params?:unknown[]})=>Promise<unknown>;on?:(event:string,listener:(...args:unknown[])=>void)=>void;removeListener?:(event:string,listener:(...args:unknown[])=>void)=>void}
+type EthereumProvider={request:(args:{method:string;params?:unknown[]})=>Promise<unknown>;on?:(event:string,listener:(...args:unknown[])=>void)=>void;removeListener?:(event:string,listener:(...args:unknown[])=>void)=>void;isMetaMask?:boolean}
 declare global { interface Window { ethereum?: EthereumProvider } }
-
 type Area='customer'|'admin'
 type Profile={id:string;email:string;display_name:string|null;created_at:string}
 type UserRole={user_id:string;role:string}
 type EAProduct={id:string;name:string;slug:string;summary:string;strategy_type:string;version:string;status:'draft'|'published'|'archived';pricing_currency:string;monthly_price:number|null;annual_price:number|null;updated_at:string}
+const BSC_MAINNET='0x38'
+const BSC_TESTNET='0x61'
+const BSC_PARAMS={chainId:BSC_MAINNET,chainName:'BNB Smart Chain',nativeCurrency:{name:'BNB',symbol:'BNB',decimals:18},rpcUrls:['https://bsc-dataseed.binance.org/'],blockExplorerUrls:['https://bscscan.com/']}
+const BSC_TEST_PARAMS={chainId:BSC_TESTNET,chainName:'BNB Smart Chain Testnet',nativeCurrency:{name:'tBNB',symbol:'tBNB',decimals:18},rpcUrls:['https://data-seed-prebsc-1-s1.bnbchain.org:8545/'],blockExplorerUrls:['https://testnet.bscscan.com/']}
 const customerItems=[['Overview',LayoutDashboard],['Official EAs',Boxes],['EA Marketplace',Package],['EA Builder',Workflow],['AI EA Builder',Bot],['Testing Centre',ClipboardCheck],['Test Reports',ClipboardCheck],['My EAs',Boxes],['MT5 Accounts',Network],['Alphentra Bridge',Activity],['Subscriptions',CreditCard],['Revenue',Wallet],['Referrals',Users],['My Profile',Users]] as const
 const adminItems=[['Admin Overview',Gauge],['Users & Roles',Users],['Official EAs',Boxes],['EA Submission',Package],['Marketplace Review',Package],['Builders & AI',Bot],['Testing Jobs',ClipboardCheck],['License Manager',LockKeyhole],['Subscriptions',CreditCard],['MT5 & Bridge',Network],['Revenue & Payouts',Wallet],['Notifications',Bell],['Audit Logs',ShieldCheck],['Platform Settings',Settings]] as const
 
@@ -31,8 +34,10 @@ export function WorkspaceApp({initialArea,canAccessAdmin,userId,userEmail,isCrea
  const [walletChain,setWalletChain]=useState('')
  const [walletBusy,setWalletBusy]=useState(false)
  const [walletError,setWalletError]=useState('')
- const [active,setActive]=useState(initialArea==='admin'?'Admin Overview':'Overview')
- const items=area==='admin'?adminItems:isCreator?[...customerItems.slice(0,-1),['Creator Centre',Users] as const,['EA Submission',Package] as const,customerItems[customerItems.length-1]]:customerItems
+ const [walletNotice,setWalletNotice]=useState('')
+ const [walletMenuOpen,setWalletMenuOpen]=useState(false)
+ const [walletModalOpen,setWalletModalOpen]=useState(false)
+ const [walletBalance,setWalletBalance]=useState('')
  const [profiles,setProfiles]=useState<Profile[]>([])
  const [roles,setRoles]=useState<UserRole[]>([])
  const [userSearch,setUserSearch]=useState('')
@@ -42,43 +47,80 @@ export function WorkspaceApp({initialArea,canAccessAdmin,userId,userEmail,isCrea
  const [eaLoading,setEaLoading]=useState(false)
  const [eaError,setEaError]=useState('')
  const [eaSearch,setEaSearch]=useState('')
+ const items=area==='admin'?adminItems:isCreator?[...customerItems.slice(0,-1),['Creator Centre',Users] as const,['EA Submission',Package] as const,customerItems[customerItems.length-1]]:customerItems
+ const [active,setActive]=useState(initialArea==='admin'?'Admin Overview':'Overview')
  const descriptions:Record<string,string>={Overview:'Your MT5 automation workspace at a glance.','Admin Overview':'Manage Alphentra operations, products and platform access.','Official EAs':'Explore and manage Expert Advisors developed by Alphentra.','EA Marketplace':'Discover MT5 automation products from independent creators.','EA Builder':'Create Expert Advisors using visual strategy components.','AI EA Builder':'Turn strategy descriptions into MQL5 implementations.','Testing Centre':'Validate Expert Advisors using MT5 testing workflows.','Test Reports':'Review backtest, forward-test, demo and verified live results.','Alphentra Bridge':'Connect local MetaTrader 5 terminals.','My Profile':'Manage your account profile.','Users & Roles':'Review registered users and their assigned platform roles.','Creator Centre':'Manage your third-party EA listings and marketplace submissions.','EA Submission':'Submit an Expert Advisor using the standard seven-section form.'}
- useEffect(()=>{if(!supabase||active!=='Official EAs')return;let alive=true;setEaLoading(true);setEaError('');supabase.from('ea_products').select('id,name,slug,summary,strategy_type,version,status,pricing_currency,monthly_price,annual_price,updated_at').eq('status','published').order('updated_at',{ascending:false}).then(({data,error})=>{if(!alive)return;if(error)setEaError(error.message.includes('permission denied')?'Catalogue access is not enabled for this database role.':error.message);else setEaProducts((data??[]) as EAProduct[]);setEaLoading(false)});return()=>{alive=false}},[active,canAccessAdmin])
- useEffect(()=>{if(!supabase||active!=='Users & Roles'||!canAccessAdmin)return;let alive=true;setDataLoading(true);setDataError('');Promise.all([supabase.from('profiles').select('id,email,display_name,created_at').order('created_at',{ascending:false}).limit(250),supabase.from('user_roles').select('user_id,role')]).then(([p,r])=>{if(!alive)return;if(p.error||r.error)setDataError('Could not load user records. Check administrator permissions and retry.');else{setProfiles((p.data??[]) as Profile[]);setRoles((r.data??[]) as UserRole[])}setDataLoading(false)});return()=>{alive=false}},[active,canAccessAdmin])
- const visibleProfiles=useMemo(()=>profiles.filter(p=>(p.email+' '+(p.display_name??'')).toLowerCase().includes(userSearch.toLowerCase())),[profiles,userSearch])
- const filteredEAs=eaProducts.filter(product=>(product.name+' '+product.summary+' '+product.strategy_type).toLowerCase().includes(eaSearch.toLowerCase()));
-
- const chainLabel=(id:string)=>({ '0x38':'BNB Smart Chain','0x61':'BNB Smart Chain Testnet','0x1':'Ethereum Mainnet','0xaa36a7':'Sepolia' }[id.toLowerCase()]??'Chain '+parseInt(id,16))
+ const chainLabel=(id:string)=>({'0x38':'BNB Smart Chain','0x61':'BNB Smart Chain Testnet','0x1':'Ethereum Mainnet','0xaa36a7':'Sepolia'}[id.toLowerCase()]??'Unsupported network')
+ const shortAddress=(address:string)=>address?address.slice(0,6)+'…'+address.slice(-4):''
+ const explorerUrl=walletChain===BSC_TESTNET?'https://testnet.bscscan.com/address/':walletChain===BSC_MAINNET?'https://bscscan.com/address/':walletChain==='0x1'?'https://etherscan.io/address/':walletChain==='0xaa36a7'?'https://sepolia.etherscan.io/address/':''
+ async function syncWallet(){
+  const eth=window.ethereum
+  if(!eth)return
+  try{
+   const [accounts,chain]=await Promise.all([eth.request({method:'eth_accounts'}),eth.request({method:'eth_chainId'})])
+   const list=Array.isArray(accounts)?accounts as string[]:[]
+   setWalletAddress(list[0]??'')
+   if(typeof chain==='string')setWalletChain(chain)
+  }catch{ /* provider may be locked or unavailable */ }
+ }
+ async function refreshBalance(address=walletAddress,chain=walletChain){
+  if(!window.ethereum||!address)return
+  try{
+   const result=await window.ethereum.request({method:'eth_getBalance',params:[address,'latest']})
+   if(typeof result==='string'){
+    const value=Number(BigInt(result))/1e18
+    setWalletBalance(value.toFixed(5)+' '+(chain===BSC_TESTNET?'tBNB':'BNB'))
+   }
+  }catch{setWalletBalance('Unavailable')}
+ }
  useEffect(()=>{
   const eth=window.ethereum
   if(!eth)return
   let alive=true
-  const updateAccounts=(accounts:unknown)=>{if(!alive)return;const list=Array.isArray(accounts)?accounts as string[]:[];setWalletAddress(list[0]??'')}
-  const updateChain=(chain:unknown)=>{if(alive&&typeof chain==='string')setWalletChain(chain)}
-  void eth.request({method:'eth_accounts'}).then(updateAccounts).catch(()=>{})
-  void eth.request({method:'eth_chainId'}).then(updateChain).catch(()=>{})
+  const updateAccounts=(accounts:unknown)=>{if(!alive)return;const list=Array.isArray(accounts)?accounts as string[]:[];setWalletAddress(list[0]??'');setWalletNotice('');setWalletBalance('')}
+  const updateChain=(chain:unknown)=>{if(!alive||typeof chain!=='string')return;setWalletChain(chain);setWalletNotice('Network changed');setWalletBalance('')}
+  void syncWallet()
   eth.on?.('accountsChanged',updateAccounts);eth.on?.('chainChanged',updateChain)
+  eth.on?.('disconnect',()=>{if(alive){setWalletAddress('');setWalletChain('');setWalletBalance('')}})
   return()=>{alive=false;eth.removeListener?.('accountsChanged',updateAccounts);eth.removeListener?.('chainChanged',updateChain)}
  },[])
+ useEffect(()=>{if(walletAddress&&walletChain)void refreshBalance(walletAddress,walletChain)},[walletAddress,walletChain])
+ useEffect(()=>{if(!supabase||active!=='Official EAs')return;let alive=true;setEaLoading(true);setEaError('');supabase.from('ea_products').select('id,name,slug,summary,strategy_type,version,status,pricing_currency,monthly_price,annual_price,updated_at').eq('status','published').order('updated_at',{ascending:false}).then(({data,error})=>{if(!alive)return;if(error)setEaError(error.message.includes('permission denied')?'Catalogue access is not enabled for this database role.':error.message);else setEaProducts((data??[]) as EAProduct[]);setEaLoading(false)});return()=>{alive=false}},[active,canAccessAdmin])
+ useEffect(()=>{if(!supabase||active!=='Users & Roles'||!canAccessAdmin)return;let alive=true;setDataLoading(true);setDataError('');Promise.all([supabase.from('profiles').select('id,email,display_name,created_at').order('created_at',{ascending:false}).limit(250),supabase.from('user_roles').select('user_id,role')]).then(([p,r])=>{if(!alive)return;if(p.error||r.error)setDataError('Could not load user records. Check administrator permissions and retry.');else{setProfiles((p.data??[]) as Profile[]);setRoles((r.data??[]) as UserRole[])}setDataLoading(false)});return()=>{alive=false}},[active,canAccessAdmin])
+ const visibleProfiles=useMemo(()=>profiles.filter(p=>(p.email+' '+(p.display_name??'')).toLowerCase().includes(userSearch.toLowerCase())),[profiles,userSearch])
+ const filteredEAs=eaProducts.filter(product=>(product.name+' '+product.summary+' '+product.strategy_type).toLowerCase().includes(eaSearch.toLowerCase()))
  async function connectWallet(){
-  setWalletError('')
-  if(!window.ethereum){setWalletError('MetaMask is not detected. Install the MetaMask browser extension and try again.');return}
+  setWalletError('');setWalletNotice('')
+  if(!window.ethereum){setWalletError('MetaMask is not detected. Install the MetaMask browser extension, then refresh this page.');return}
   setWalletBusy(true)
-  try{
-   const accounts=await window.ethereum.request({method:'eth_requestAccounts'})
-   const list=Array.isArray(accounts)?accounts as string[]:[]
-   setWalletAddress(list[0]??'')
-   const chain=await window.ethereum.request({method:'eth_chainId'})
-   if(typeof chain==='string')setWalletChain(chain)
-  }catch(error){setWalletError(error instanceof Error?error.message:'Wallet connection was not completed.')}
+  try{const accounts=await window.ethereum.request({method:'eth_requestAccounts'});const list=Array.isArray(accounts)?accounts as string[]:[];if(!list[0])throw new Error('No wallet account was selected.');setWalletAddress(list[0]);const chain=await window.ethereum.request({method:'eth_chainId'});if(typeof chain==='string')setWalletChain(chain);setWalletNotice('Wallet connected successfully.')}
+  catch(error){const e=error as {code?:number;message?:string};setWalletError(e.code===4001?'Connection request was rejected in MetaMask.':e.message??'Wallet connection failed.')}
   finally{setWalletBusy(false)}
  }
- function disconnectWallet(){setWalletAddress('');setWalletError('')}
-
+ async function switchNetwork(testnet=false){
+  if(!window.ethereum)return
+  const target=testnet?BSC_TESTNET:BSC_MAINNET
+  setWalletBusy(true);setWalletError('');setWalletNotice('')
+  try{await window.ethereum.request({method:'wallet_switchEthereumChain',params:[{chainId:target}]})}
+  catch(error){
+   const e=error as {code?:number;message?:string}
+   if(e.code===4902){
+    try{await window.ethereum.request({method:'wallet_addEthereumChain',params:[testnet?BSC_TEST_PARAMS:BSC_PARAMS]})}
+    catch(addError){const a=addError as {message?:string};setWalletError(a.message??'Could not add the selected BNB network.')}
+   }else setWalletError(e.code===4001?'Network change was rejected in MetaMask.':e.message??'Could not switch network.')
+  }finally{await syncWallet();setWalletBusy(false)}
+ }
+ async function disconnectWallet(){setWalletAddress('');setWalletBalance('');setWalletMenuOpen(false);setWalletNotice('Wallet disconnected from this interface. MetaMask permissions remain unchanged.')}
+ async function copyAddress(){try{await navigator.clipboard.writeText(walletAddress);setWalletNotice('Wallet address copied.')}catch{setWalletError('Clipboard access is unavailable in this browser.')}}
  useEffect(()=>{const handler=(event:Event)=>{const target=(event as CustomEvent<string>).detail;if(target)setActive(target)};window.addEventListener('alphentra:navigate',handler);return()=>window.removeEventListener('alphentra:navigate',handler)},[])
  function changeArea(next:Area){setArea(next);setActive(next==='admin'?'Admin Overview':'Overview');window.history.replaceState({},'',next==='admin'?'/admin':'/app')}
  return <div className="workspace"><aside className="sidebar"><div className="brand"><img className="brand-logo" src="/logo.png" alt="Alphentra"/></div><nav>{items.map(([name,Icon])=><button key={name} className={active===name?'nav-active':''} onClick={()=>setActive(name)}><Icon size={17}/>{name}</button>)}</nav><button className="signout" onClick={onSignOut}>Sign out</button></aside>
- <main className="content"><header className="topbar"><div className="header-area-tabs"><button className={area==='customer'?'selected':''} onClick={()=>changeArea('customer')}>Workspace</button>{canAccessAdmin&&<button className={area==='admin'?'selected':''} onClick={()=>changeArea('admin')}>Admin</button>}</div><div className="topbar-wallet">{walletError&&<span className="wallet-error" title={walletError}>{walletError}</span>}{walletAddress?<div className="wallet-connected"><span className="wallet-network">{walletChain?chainLabel(walletChain):'Connected'}</span><button className="wallet-address" title={walletAddress} onClick={disconnectWallet}><Wallet size={14}/>{walletAddress.slice(0,6)+'…'+walletAddress.slice(-4)}<span>Disconnect</span></button></div>:<button className="wallet-connect" onClick={()=>void connectWallet()} disabled={walletBusy}><Wallet size={15}/>{walletBusy?'Connecting…':'Connect Wallet'}</button>}</div></header><section className="page"><div className="title-row"><div><h1>{active}</h1><p>{descriptions[active]??'Manage and monitor this area of Alphentra.'}</p></div></div>
+ <main className="content"><header className="topbar"><div className="header-area-tabs"><button className={area==='customer'?'selected':''} onClick={()=>changeArea('customer')}>Workspace</button>{canAccessAdmin&&<button className={area==='admin'?'selected':''} onClick={()=>changeArea('admin')}>Admin</button>}</div><div className="topbar-wallet">
+ {!walletAddress?<button className="wallet-connect" onClick={()=>void connectWallet()} disabled={walletBusy}><Wallet size={15}/>{walletBusy?'Connecting…':'Connect MetaMask'}</button>:<div className="wallet-control"><button className="wallet-connected-trigger" onClick={()=>setWalletMenuOpen(v=>!v)} aria-expanded={walletMenuOpen}><span className="wallet-avatar"><Wallet size={15}/></span><span className="wallet-trigger-copy"><b>{shortAddress(walletAddress)}</b><small>{chainLabel(walletChain)}</small></span><ChevronDown size={14}/></button>{walletMenuOpen&&<div className="wallet-dropdown"><div className="wallet-dropdown-address"><span>CONNECTED WALLET</span><b>{shortAddress(walletAddress)}</b><small>{walletBalance||'Reading native balance…'}</small></div><button onClick={()=>void copyAddress()}><Copy size={14}/> Copy address</button><button onClick={()=>void refreshBalance()}><RefreshCw size={14}/> Refresh balance</button><button onClick={()=>setWalletModalOpen(true)}><Settings size={14}/> Network settings</button>{explorerUrl&&<a href={explorerUrl+walletAddress} target="_blank" rel="noreferrer"><ExternalLink size={14}/> View on explorer</a>}<button className="wallet-disconnect" onClick={()=>void disconnectWallet()}>Disconnect from Alphentra</button></div>}</div>}
+ </div></header>
+ {(walletError||walletNotice)&&<div className={walletError?'wallet-alert wallet-alert-error':'wallet-alert'}>{walletError||walletNotice}<button onClick={()=>{setWalletError('');setWalletNotice('')}} aria-label="Dismiss"><X size={13}/></button></div>}
+ {walletModalOpen&&<div className="wallet-modal-backdrop" onClick={()=>setWalletModalOpen(false)}><section className="wallet-modal" onClick={e=>e.stopPropagation()}><header><div><span>WALLET NETWORK</span><h2>Network settings</h2></div><button onClick={()=>setWalletModalOpen(false)} aria-label="Close"><X size={17}/></button></header><p>Choose the BNB network to use with Alphentra. MetaMask will ask you to approve the change.</p><button className={'wallet-network-option '+(walletChain===BSC_MAINNET?'active':'')} onClick={()=>void switchNetwork(false)} disabled={walletBusy}><span><b>BNB Smart Chain</b><small>Chain ID 56 · Mainnet · BNB</small></span><strong>{walletChain===BSC_MAINNET?'Connected':'Switch'}</strong></button><button className={'wallet-network-option '+(walletChain===BSC_TESTNET?'active':'')} onClick={()=>void switchNetwork(true)} disabled={walletBusy}><span><b>BNB Smart Chain Testnet</b><small>Chain ID 97 · Testnet · tBNB</small></span><strong>{walletChain===BSC_TESTNET?'Connected':'Switch'}</strong></button><div className="wallet-security-note"><ShieldCheck size={15}/> Alphentra only requests wallet access and public blockchain information. It never asks for your seed phrase or private key.</div></section></div>}
+ <section className="page"><div className="title-row"><div><h1>{active}</h1><p>{descriptions[active]??'Manage and monitor this area of Alphentra.'}</p></div></div>
  {active==='Overview'?<><div className="bridge-banner"><div className="bridge-symbol"><Activity/></div><div className="bridge-copy"><span className="status-pill status-offline"><i/> BRIDGE NOT CONNECTED</span><b>Connect your MetaTrader 5 environment</b><p>Install Alphentra Bridge to discover terminals, sync Expert Advisors and monitor your trading accounts.</p></div><button onClick={()=>setActive('Alphentra Bridge')}>Set up Bridge <ArrowUpRight size={15}/></button></div><div className="overview-stats"><button className="overview-stat" onClick={()=>setActive('Alphentra Bridge')}><span className="stat-icon"><Network/></span><span className="stat-label">MT5 ACCOUNTS</span><strong>—</strong><small>Connect a terminal to sync</small></button><button className="overview-stat" onClick={()=>setActive('My EAs')}><span className="stat-icon"><Boxes/></span><span className="stat-label">ACTIVE EAs</span><strong>—</strong><small>Waiting for bridge sync</small></button><button className="overview-stat" onClick={()=>setActive('Subscriptions')}><span className="stat-icon"><CreditCard/></span><span className="stat-label">SUBSCRIPTIONS</span><strong>—</strong><small>Subscription data unavailable</small></button><button className="overview-stat" onClick={()=>setActive('Test Reports')}><span className="stat-icon"><Gauge/></span><span className="stat-label">PERFORMANCE</span><strong>—</strong><small>Verified account data required</small></button></div><div className="overview-grid"><section className="overview-panel active-eas"><div className="panel-heading"><div><h2>Active Expert Advisors</h2><p>EA instances detected by your connected MT5 terminals.</p></div><button onClick={()=>setActive('My EAs')}>View all <ArrowUpRight size={14}/></button></div><div className="empty-state"><div className="empty-icon"><Boxes/></div><b>No terminal data yet</b><p>Connect Alphentra Bridge to securely sync your installed Expert Advisors.</p><button onClick={()=>setActive('Alphentra Bridge')}>Connect MT5 Bridge</button></div></section><section className="overview-panel account-panel"><div className="panel-heading"><div><h2>MT5 Connections</h2><p>Terminal connectivity and account status.</p></div><button onClick={()=>setActive('MT5 Accounts')}>Manage <ArrowUpRight size={14}/></button></div><div className="connection-empty"><Network/><div><b>No terminals connected</b><small>Your terminal status will appear here after bridge setup.</small></div></div><div className="connection-footer"><span><i/> Bridge status</span><b>Disconnected</b></div></section><section className="overview-panel performance-panel"><div className="panel-heading"><div><h2>Trading performance</h2><p>Verified results from your MT5 accounts.</p></div><button onClick={()=>setActive('Test Reports')}>Reports <ArrowUpRight size={14}/></button></div><div className="performance-empty"><Activity/><b>Performance data will appear here</b><p>Connect an MT5 account to view verified equity and trading metrics. No sample or simulated figures are shown.</p></div></section><section className="overview-panel activity-panel"><div className="panel-heading"><div><h2>Recent activity</h2><p>Account, EA and subscription events.</p></div><span className="live-label">LIVE FEED</span></div><div className="activity-empty"><Bell/><span>No activity recorded yet.</span></div></section></div></>:active==='Admin Overview'?<><div className="banner"><ShieldCheck/><div><b>Administrator workspace</b><p>Manage customers, EAs, subscriptions, licensing and platform operations.</p></div><span className="badge">ROLE VERIFIED</span></div><h2>Administration modules</h2><div className="cards">{adminItems.slice(1,7).map(([name,Icon])=><button className="card" key={name} onClick={()=>setActive(name)}><Icon/><b>{name}</b><span>Open module <ArrowUpRight size={14}/></span></button>)}</div></>:active==='Official EAs'?<div className="ea-catalogue"><div className="ea-toolbar"><div><h2>Alphentra EA catalogue</h2><p>Official Expert Advisors developed and maintained by Alphentra.</p></div></div><div className="ea-filters"><div className="user-search"><Search size={15}/><input value={eaSearch} onChange={e=>setEaSearch(e.target.value)} placeholder="Search official EAs"/></div></div>{eaLoading?<div className="ea-empty">Loading official EAs…</div>:filteredEAs.length===0?<div className="ea-empty"><div className="empty-icon"><Boxes/></div><b>{eaSearch?'No matching Expert Advisors':'No official EAs published yet'}</b><p>Published Alphentra Expert Advisors will appear here when they are ready for customers.</p></div>:<div className="ea-product-grid">{filteredEAs.map(product=><article className="ea-product-card" key={product.id}><div className="ea-product-top"><span className="ea-product-icon"><Boxes/></span></div><div className="ea-product-category">{product.strategy_type} · Version {product.version}</div><h3>{product.name}</h3><p>{product.summary}</p><div className="ea-price-row"><div><small>MONTHLY</small><b>{product.monthly_price===null?'Not set':new Intl.NumberFormat('en-US',{style:'currency',currency:product.pricing_currency}).format(product.monthly_price)}</b></div><div><small>ANNUAL</small><b>{product.annual_price===null?'Not set':new Intl.NumberFormat('en-US',{style:'currency',currency:product.pricing_currency}).format(product.annual_price)}</b></div></div></article>)}</div>}<p className="ea-footnote">This is the published Official EA showcase. Technical submissions and product approval are managed separately by administrators.</p></div>:active==='My EAs'?<MyEAs userId={userId}/>:active==='MT5 Accounts'?<MT5Accounts userId={userId}/>:active==='Alphentra Bridge'?<AlphentraBridge userId={userId}/>:active==='Test Reports'?<TestReports userId={userId}/>:active==='Testing Centre'?<TestingCentre userId={userId}/>:active==='AI EA Builder'?<AIEABuilder userId={userId}/>:active==='EA Builder'?<EABuilder userId={userId}/> :active==='EA Submission'&&area==='admin'&&canAccessAdmin?<EASubmissions userId={userId}/>:active==='EA Submission'&&area==='customer'&&isCreator?<EASubmissionForm userId={userId} kind='marketplace' onDone={()=>setActive('Creator Centre')}/>:active==='Creator Centre'&&isCreator?<CreatorCentre userId={userId}/>:active==='Marketplace Review'&&canAccessAdmin?<MarketplaceReview/>:active==='EA Marketplace'?<Marketplace userId={userId}/>:active==='My Profile'?<MyProfile userId={userId} userEmail={userEmail}/>:active==='Users & Roles'?<div className="users-panel"><div className="users-toolbar"><h2>Registered users</h2><div className="user-search"><Search size={15}/><input value={userSearch} onChange={e=>setUserSearch(e.target.value)} placeholder="Search name or email"/></div></div>{dataError&&<div className="auth-error">{dataError}</div>}{dataLoading?<p>Loading users…</p>:<div className="table-wrap"><table><thead><tr><th>USER</th><th>EMAIL</th><th>ROLE</th><th>JOINED</th></tr></thead><tbody>{visibleProfiles.map(p=><tr key={p.id}><td>{p.display_name||'—'}</td><td>{p.email}</td><td>{roles.filter(r=>r.user_id===p.id).map(r=>r.role.replace('_',' ')).join(', ')||'customer'}</td><td>{new Date(p.created_at).toLocaleDateString()}</td></tr>)}</tbody></table>{visibleProfiles.length===0&&<p className="empty-table">No matching users.</p>}</div>}<p className="profile-note">Role changes are intentionally disabled in this first release. They will be performed through an audited, server-authorized workflow.</p></div>:<div className="placeholder"><ShieldCheck/><h2>{active}</h2><p>This module is included in the Alphentra 2.0 build plan. Customer and administrator workflows will be implemented together and connected to verified Supabase data.</p><span>Foundation mapped · Implementation pending</span></div>}
  <footer>ALPHENTRA 2.0 <span>MT5 AUTOMATION ECOSYSTEM</span></footer></section></main></div>
 }
