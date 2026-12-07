@@ -1,5 +1,5 @@
 import { useCallback,useEffect,useState,type FormEvent } from 'react'
-import { UserRound,Mail,ShieldCheck,CalendarDays,Save,RefreshCw,LockKeyhole } from 'lucide-react'
+import { UserRound,Mail,ShieldCheck,CalendarDays,Save,LockKeyhole } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 type ProfileRecord={id:string;email:string;display_name:string|null;created_at:string}
