@@ -26,14 +26,15 @@ export default function EASubmissions({userId}:{userId:string}){
  useEffect(()=>{void load()},[load])
  if(creating)return <div className="ea-submissions"><button className="ea-secondary" onClick={()=>setCreating(false)}>← Back to submissions</button><EASubmissionForm userId={userId} kind="official" onDone={()=>{setCreating(false);void load()}}/></div>
  const details=selected?.submission_details??{}
+ const presentation=(details.presentation??{}) as Details
  const basic=(details.basic_information??{}) as Details
- const strategy=(details.strategy_logic??{}) as Details
- const risk=(details.risk_management??{}) as Details
- const testing=(details.testing_and_performance??{}) as Details
- const execution=(details.execution_and_compatibility??{}) as Details
- const technical=(details.technical_review??{}) as Details
- const files=(details.file_names??{}) as Details
- const verification=String(testing.backtesting_report_status??'not_provided')
+ const strategy=(presentation.strategy_overview??details.strategy_logic??{}) as Details
+ const risk=(presentation.risk_and_markets??details.risk_management??{}) as Details
+ const testing=(presentation.performance_snapshot??details.testing_and_performance??{}) as Details
+ const execution=(presentation.mt5_execution??details.execution_and_compatibility??{}) as Details
+ const technical=(presentation.technical_review??details.technical_review??{}) as Details
+ const files=(presentation.ea_files??details.file_names??{}) as Details
+ const verification=String(testing.verification_status??testing.backtesting_report_status??'not_provided')
  return <div className="ea-submissions">
   <div className="ea-toolbar"><div><h2>Technical EA submissions</h2><p>Technical specifications and review records for Alphentra Expert Advisors.</p></div><button className="ea-primary" onClick={()=>setCreating(true)}><Plus size={15}/> New EA submission</button></div>
   {error&&<div className="auth-error">{error}</div>}
@@ -58,10 +59,10 @@ export default function EASubmissions({userId}:{userId:string}){
     <div className="ea-tech-modal-body">
      <section className="ea-tech-section"><h3><SlidersHorizontal size={15}/> Strategy overview</h3><div className="ea-tech-summary">{textValue(strategy.strategy_approach??basic.engine_description??selected.category)}. {selected.summary}</div><ValueGrid data={{'Trade direction':strategy.direction??'Not specified','Entry':strategy.entry_rules??'Not provided','Exit':strategy.exit_rules??'Not provided'}}/></section>
      <section className="ea-tech-section"><h3><BarChart3 size={15}/> Performance snapshot</h3><div className="ea-tech-metric-grid">{[['Return',testing.total_return??testing.return],['Max drawdown',testing.max_drawdown??testing.drawdown],['Win rate',testing.win_rate],['Sharpe',testing.sharpe_ratio??testing.sharpe]].map(([name,value])=><div key={String(name)}><span>{name}</span><strong>{value===undefined?'Not available':textValue(value)}</strong></div>)}</div><p className="ea-tech-disclaimer">{verification==='not_provided'?'Backtesting evidence not supplied. Performance has not been verified.':'Evidence status: '+verificationLabel(verification)+'. Metrics are shown only when supported by submitted evidence.'}</p></section>
-     <section className="ea-tech-section"><h3><ShieldCheck size={15}/> Risk & markets</h3><ValueGrid data={{'Position sizing':risk.fixed_lot_mode_default?'Fixed lot '+textValue(risk.fixed_lot_default):'Risk-based sizing','Risk per trade':risk.risk_percent_mode_default?textValue(risk.risk_percent_configured_when_enabled)+'%':'Not configured as active','Daily loss limit':risk.daily_equity_loss_limit_percent===undefined?'Not specified':textValue(risk.daily_equity_loss_limit_percent)+'%','Max spread':risk.maximum_spread_points===undefined?'Not specified':textValue(risk.maximum_spread_points)+' points','Markets':((selected.submission_details.markets_and_instruments??{}) as Details).market_categories_inferred_from_default_symbols??'See submitted configuration','Symbols':((selected.submission_details.markets_and_instruments??{}) as Details).default_scanner_symbols??'Not specified'}}/></section>
-     <section className="ea-tech-section"><h3><Monitor size={15}/> MT5 execution</h3><ValueGrid data={{'Platform':execution.platform??'MetaTrader 5','Language':execution.language??'MQL5','Execution':strategy.order_execution??'See source configuration','Compatibility checks':execution.installation_requirements??'Not verified'}}/></section>
-     <section className="ea-tech-section"><h3><FileCode2 size={15}/> Submitted files</h3><ValueGrid data={{'MQ5 source':files.mq5??'Not supplied','EX5 compiled file':files.ex5??'Not supplied','Reports':files.reports??[],'Secure upload status':details.file_upload_status??'Not uploaded'}}/></section>
-     <section className="ea-tech-section"><h3><ShieldCheck size={15}/> Technical review</h3><ValueGrid data={{'Review status':details.review_status??selected.status,'Publication readiness':technical.publication_readiness??'Pending technical review','Outstanding checks':technical.review_items??'Pending review'}}/></section>
+     <section className="ea-tech-section"><h3><ShieldCheck size={15}/> Risk & markets</h3><ValueGrid data={{'Position sizing':risk.position_sizing??(risk.fixed_lot_mode_default?'Fixed lot '+textValue(risk.fixed_lot_default):'Risk-based sizing'),'Risk per trade':risk.risk_per_trade??(risk.risk_percent_mode_default?textValue(risk.risk_percent_configured_when_enabled)+'%':'Not configured as active'),'Daily loss limit':risk.daily_loss_limit??(risk.daily_equity_loss_limit_percent===undefined?'Not specified':textValue(risk.daily_equity_loss_limit_percent)+'%'),'Max spread':risk.max_spread??(risk.maximum_spread_points===undefined?'Not specified':textValue(risk.maximum_spread_points)+' points'),'Markets':risk.markets??((selected.submission_details.markets_and_instruments??{}) as Details).market_categories_inferred_from_default_symbols??'See submitted configuration','Symbols':risk.symbols??((selected.submission_details.markets_and_instruments??{}) as Details).default_scanner_symbols??'Not specified'}}/></section>
+     <section className="ea-tech-section"><h3><Monitor size={15}/> MT5 execution</h3><ValueGrid data={{'Platform':execution.platform??'MetaTrader 5','Language':execution.language??'MQL5','Execution':execution.execution_method??strategy.order_execution??'See source configuration','Compatibility checks':execution.compatibility??execution.installation_requirements??'Not verified'}}/></section>
+     <section className="ea-tech-section"><h3><FileCode2 size={15}/> Submitted files</h3><ValueGrid data={{'MQ5 source':files.mq5??'Not supplied','EX5 compiled file':files.ex5??'Not supplied','Reports':files.reports??[],'Secure upload status':files.upload_status??details.file_upload_status??'Not uploaded'}}/></section>
+     <section className="ea-tech-section"><h3><ShieldCheck size={15}/> Technical review</h3><ValueGrid data={{'Review status':technical.status??details.review_status??selected.status,'Publication readiness':technical.publication_readiness??'Pending technical review','Outstanding checks':technical.notes??technical.review_items??'Pending review'}}/></section>
     </div>
     <footer className="ea-tech-modal-footer"><span>Technical specification · {selected.developer||'Developer not specified'} · Created {new Date(selected.created_at).toLocaleDateString()}</span><button className="ea-secondary" onClick={()=>setSelected(null)}>Close</button></footer>
    </div>
