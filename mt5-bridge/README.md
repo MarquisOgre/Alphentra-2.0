@@ -1,31 +1,40 @@
 # Alphentra Bridge
 
-Alphentra Bridge is a separately installed Windows integration service. It connects an authenticated Alphentra account to one or more locally installed MetaTrader 5 terminals. EAs execute trades inside MT5; the web app is not a manual trading terminal.
+Alphentra Bridge is a separately installed Windows integration service. It will connect an authenticated Alphentra account to locally installed MetaTrader 5 terminals. EAs execute trades inside MT5; the web app is not a manual trading terminal.
 
 ## Current implementation status
 
-- Database registry for Bridge devices and discovered terminals: deployed.
-- Owner-scoped, read-only workspace view: implemented.
-- Local Windows service, installer, secure pairing, heartbeat ingestion, terminal discovery and MT5 command execution: **not yet implemented**.
-- The UI deliberately reports disconnected until a real Bridge has paired and sent a fresh heartbeat.
+- Supabase Bridge/terminal registry with owner-scoped RLS: deployed.
+- Workspace page displaying real registry records: implemented.
+- Local Python service bound to `127.0.0.1`: implemented (discovery-only foundation).
+- Local health endpoint: `GET http://127.0.0.1:8765/health`.
+- MT5 installation path discovery on Windows: implemented at `GET http://127.0.0.1:8765/api/terminals`; it does not open terminals or read account data.
+- Secure cloud pairing, device credentials, heartbeat ingestion, terminal session connection, MT5 Strategy Tester integration, installer and trade commands: not implemented.
 
-## Planned security model
+## Run on Windows
 
-1. Bind the local HTTP/WebSocket listener to `127.0.0.1` only; never listen on public interfaces.
-2. Pair using an authenticated, short-lived, single-use challenge. Store only a cryptographic hash of the challenge; enforce expiry, attempt limits and atomic single-use consumption.
-3. Issue a device-specific credential after pairing. Store it in Windows Credential Manager or DPAPI-protected storage, never in browser localStorage or source code.
-4. Require signed requests with timestamp, nonce and request-body hash. Reject replayed or expired requests; rotate/revoke device credentials.
-5. Browser-to-local requests must validate the exact Alphentra origin and use a strict allowlist. Do not enable wildcard CORS or accept arbitrary origins.
-6. Edge Functions validate device credentials and write registry/heartbeat data using server-side secrets. Never ship a Supabase service-role key to the Bridge or browser.
-7. Discover terminal metadata only after user consent. Mask account login identifiers in the workspace and never collect broker passwords.
-8. Do not expose MT5 ports to the internet. Require explicit confirmation for privileged operations and preserve safe handling of open positions during disconnect or license revocation.
+1. Install Python 3.10 or newer.
+2. Open this folder and double-click `start-bridge.bat`, or run `python bridge.py`.
+3. Keep the terminal window running.
+4. Check `http://127.0.0.1:8765/health` in a browser.
+5. The local listener binds to loopback only. It is not reachable from other computers on the network.
 
-## Registry
+The default allowed web origin is `http://localhost:3000`. For another local development origin, set `ALPHENTRA_ALLOWED_ORIGIN` before starting the process. Only one exact origin is accepted.
 
-- `public.mt5_bridges`: owner, device label, version, online/offline/revoked state and heartbeat.
-- `public.mt5_terminals`: owner-bound terminal metadata, broker/server labels and connection state.
-- RLS is enabled. Authenticated users can only select their own records. Inserts and updates are reserved for trusted server-side ingestion.
+## Security boundaries
 
-## Local development
+- Binds to `127.0.0.1` only; never binds to public interfaces.
+- Allows browser requests only from the configured exact origin; no wildcard CORS.
+- Exposes read-only GET endpoints only. No arbitrary file access, shell execution, MT5 commands or trading endpoints.
+- Terminal discovery reads Windows registry installation paths and standard install locations only. It does not open MT5 or read broker credentials.
+- Cloud pairing and remote heartbeat ingestion must be added through authenticated Supabase Edge Functions. Never place Supabase service-role keys in this local service or browser bundle.
 
-The Bridge runtime and Windows installer are a separate milestone. Do not treat the registry or workspace page as a working MT5 connection.
+## Next integration steps
+
+1. Implement short-lived, single-use pairing challenge and server-issued device credential.
+2. Store device credentials using Windows DPAPI/Credential Manager.
+3. Add signed heartbeat and terminal metadata ingestion through a Supabase Edge Function.
+4. Add explicit user-consent terminal connection and account masking.
+5. Add MT5 Strategy Tester job dispatch and report retrieval only after pairing and permission checks.
+
+Do not treat the local health endpoint or installation discovery as a paired/online Bridge connection. No trades are placed by this service.
