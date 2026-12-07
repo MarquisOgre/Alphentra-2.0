@@ -3,12 +3,12 @@ import { Activity, AlertCircle, Monitor, RefreshCw, ShieldCheck, WifiOff } from 
 import { supabase } from './lib/supabase'
 
 type BridgeRow={id:string;device_name:string;bridge_version:string|null;platform:string;status:string;last_seen_at:string|null;paired_at:string;revoked_at:string|null}
-type TerminalRow={id:string;bridge_id:string;terminal_name:string;broker_server:string|null;account_login_masked:string|null;account_currency:string|null;account_company:string|null;terminal_build:string|null;connection_status:string;last_seen_at:string|null}
+type LocalTerminal={name:string;executable:string;source:string}\ntype LocalHealth={service:string;version:string;status:string;platform:string;mt5_discovery:string;timestamp:string;trading_enabled:boolean;paired:boolean}\ntype TerminalRow={id:string;bridge_id:string;terminal_name:string;broker_server:string|null;account_login_masked:string|null;account_currency:string|null;account_company:string|null;terminal_build:string|null;connection_status:string;last_seen_at:string|null}
 function fresh(ts:string|null){return !!ts&&Date.now()-new Date(ts).getTime()<90_000}
 function date(ts:string|null){return ts?new Date(ts).toLocaleString():'Not reported'}
 export default function AlphentraBridge({userId}:{userId:string}){
  const [bridges,setBridges]=useState<BridgeRow[]>([]),[terminals,setTerminals]=useState<TerminalRow[]>([])
- const [loading,setLoading]=useState(true),[error,setError]=useState('')
+ const [loading,setLoading]=useState(true),[error,setError]=useState('')\n const [localHealth,setLocalHealth]=useState<LocalHealth|null>(null),[localTerminals,setLocalTerminals]=useState<LocalTerminal[]>([])\n const [localChecking,setLocalChecking]=useState(false),[localError,setLocalError]=useState('')
  const load=useCallback(async()=>{if(!supabase){setLoading(false);setError('Supabase is not configured.');return}setLoading(true);setError('')
   const b=await supabase.from('mt5_bridges').select('id,device_name,bridge_version,platform,status,last_seen_at,paired_at,revoked_at').eq('user_id',userId).order('paired_at',{ascending:false})
   if(b.error){setError(b.error.message);setLoading(false);return}
@@ -17,10 +17,32 @@ export default function AlphentraBridge({userId}:{userId:string}){
   setLoading(false)
  },[userId])
  useEffect(()=>{void load()},[load])
+ const checkLocalBridge=useCallback(async()=>{
+  setLocalChecking(true);setLocalError('');setLocalHealth(null);setLocalTerminals([])
+  const controller=new AbortController();const timeout=window.setTimeout(()=>controller.abort(),3500)
+  try{
+   const health=await fetch('http://127.0.0.1:8765/health',{signal:controller.signal,cache:'no-store'})
+   if(!health.ok)throw new Error('Local Bridge returned HTTP '+health.status)
+   const data=await health.json() as LocalHealth
+   if(data.service!=='Alphentra Bridge')throw new Error('The local service did not identify itself as Alphentra Bridge.')
+   setLocalHealth(data)
+   const terminals=await fetch('http://127.0.0.1:8765/api/terminals',{signal:controller.signal,cache:'no-store'})
+   if(!terminals.ok)throw new Error('Terminal discovery returned HTTP '+terminals.status)
+   const terminalData=await terminals.json() as {terminals?:LocalTerminal[]}
+   setLocalTerminals(terminalData.terminals??[])
+  }catch(e){setLocalError(e instanceof Error?(e.name==='AbortError'?'Connection timed out. Check that start-bridge.bat is running.':e.message):'Could not reach the local Bridge.')}
+  finally{window.clearTimeout(timeout);setLocalChecking(false)}
+ },[])
+ 
  const active=bridges.filter(b=>b.status!=='revoked'&&fresh(b.last_seen_at))
  return <div className="bridge-page">
   <section className="bridge-hero"><div className="bridge-hero-icon"><Activity size={23}/></div><div className="bridge-hero-copy"><span className={active.length?'bridge-live':'bridge-offline'}><i/>{active.length?'BRIDGE ONLINE':'NOT CONNECTED'}</span><h2>Alphentra Bridge for MetaTrader 5</h2><p>A secure local connector that links this workspace to MT5 terminals installed on your Windows computer. Trading remains inside your MT5 Expert Advisors.</p></div><button className="bridge-refresh" onClick={()=>void load()} disabled={loading}><RefreshCw size={14}/> Refresh</button></section>
   {error&&<div className="bridge-error"><AlertCircle size={15}/>{error}</div>}
+  <section className="bridge-panel bridge-local-panel"><div className="bridge-panel-head"><div><h3>Local Windows service</h3><p>Check whether the Bridge process is running on this computer. This is separate from cloud pairing.</p></div><button className="bridge-refresh" onClick={()=>void checkLocalBridge()} disabled={localChecking}><RefreshCw size={14}/>{localChecking?'Checking…':'Check this PC'}</button></div>
+   {localError&&<div className="bridge-error"><AlertCircle size={15}/>{localError}</div>}
+   {localHealth&&<><div className="bridge-local-health"><span className="bridge-local-running"><i/>LOCAL SERVICE RUNNING</span><span>Version {localHealth.version}</span><span>Platform {localHealth.platform}</span><span>MT5 discovery {localHealth.mt5_discovery}</span></div><div className="bridge-local-note">Local service detected. It is not paired to your Alphentra account; trading and account connection remain disabled.</div><div className="bridge-local-terminals"><b>Installations found on this PC: {localTerminals.length}</b>{localTerminals.length?localTerminals.map(t=><div key={t.executable}><span>{t.name}</span><small>{t.executable}</small></div>):<small>No MT5 installation paths found. Install MT5 or check its Windows registry entry.</small>}</div></>}
+   {!localHealth&&!localError&&<div className="bridge-empty compact"><WifiOff size={20}/><span>Local service has not been checked yet.</span></div>}
+  </section>
   <div className="bridge-stats"><div><span>REGISTERED BRIDGES</span><b>{bridges.filter(b=>b.status!=='revoked').length}</b></div><div><span>ONLINE NOW</span><b>{active.length}</b></div><div><span>MT5 TERMINALS</span><b>{terminals.length}</b></div></div>
   <section className="bridge-panel"><div className="bridge-panel-head"><div><h3>Bridge devices</h3><p>Only paired devices with a recent heartbeat are shown as online.</p></div><span className="bridge-security"><ShieldCheck size={14}/> Owner-only access</span></div>
    {loading?<div className="bridge-empty">Checking registered devices…</div>:bridges.length===0?<div className="bridge-empty"><WifiOff size={26}/><b>No Bridge paired</b><p>Your workspace has no registered Bridge device yet. The local Windows connector and secure pairing flow are the next installation step; this page will not report a connection until a real device checks in.</p></div>:<div className="bridge-device-list">{bridges.map(b=><article className="bridge-device" key={b.id}><div className="bridge-device-icon"><Monitor size={19}/></div><div className="bridge-device-copy"><b>{b.device_name}</b><small>{b.platform.toUpperCase()} · {b.bridge_version??'Version not reported'}</small><small>Paired {date(b.paired_at)} · Last heartbeat {date(b.last_seen_at)}</small></div><span className={b.status==='revoked'?'bridge-revoked':fresh(b.last_seen_at)&&b.status==='online'?'bridge-device-online':'bridge-device-offline'}><i/>{b.status==='revoked'?'REVOKED':fresh(b.last_seen_at)&&b.status==='online'?'ONLINE':'OFFLINE'}</span></article>)}</div>}
