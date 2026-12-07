@@ -9,7 +9,8 @@ import EABuilder from './EABuilder'
 import AIEABuilder from './AIEABuilder'
 import TestingCentre from './TestingCentre'
 import TestReports from './TestReports'
-import AlphentraBridge from './AlphentraBridge'\nimport MT5Accounts from './MT5Accounts'
+import AlphentraBridge from './AlphentraBridge'
+import MT5Accounts from './MT5Accounts'
 
 type Area='customer'|'admin'
 type Profile={id:string;email:string;display_name:string|null;created_at:string}
