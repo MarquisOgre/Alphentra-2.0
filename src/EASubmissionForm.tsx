@@ -14,7 +14,9 @@ export default function EASubmissionForm({userId,kind,onDone}:Props){
   const slug=v.name.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
   const details={form_version:1,developer:v.developer,category:v.category,markets:v.markets.split(',').map(x=>x.trim()).filter(Boolean),symbols:v.symbols,timeframes:v.timeframes.split(',').map(x=>x.trim()).filter(Boolean),strategy:{entry:v.entry,exit:v.exit,indicators:v.indicators},risk_management:v.risk,testing_and_performance:v.testing,execution:{compatibility:v.compatibility,requirements:v.requirements},file_names:{mq5:mq5?.name??null,ex5:ex5?.name??null,reports:reports.map(x=>x.name)},file_upload_status:'not_uploaded_secure_storage_pending'}
   const values={name:v.name.trim(),slug,summary:v.summary.trim(),description:v.description.trim(),strategy_type:v.category,version:v.version.trim(),submission_details:details,status:'draft'}
-  const result=kind==='official'?await supabase.from('ea_products').insert({...values,created_by:userId}):await supabase.from('marketplace_products').insert({...values,creator_id:userId})
+  const result=kind==='official'
+   ?await supabase.from('ea_submissions').insert({name:v.name.trim(),slug,summary:v.summary.trim(),description:v.description.trim(),category:v.category,developer:v.developer,version:v.version.trim(),submission_details:details,status:'draft',created_by:userId})
+   :await supabase.from('marketplace_products').insert({...values,creator_id:userId})
   setBusy(false);if(result.error){setError(result.error.message);return}onDone()
  }
  return <form className="ea-standard-form" onSubmit={submit}>
