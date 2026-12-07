@@ -13,12 +13,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-VERSION="0.3.0"
+VERSION="0.4.0"
 HOST="127.0.0.1"
 PORT=int(os.environ.get("ALPHENTRA_BRIDGE_PORT","8765"))
 ALLOWED_ORIGIN=os.environ.get("ALPHENTRA_ALLOWED_ORIGIN","http://localhost:3000").rstrip("/")
 STOP=threading.Event()
 PAIR_LOCK=threading.Lock()
+HEARTBEAT_STARTED=False
+HEARTBEAT_LOCK=threading.Lock()
 
 def data_dir():
     path=Path(os.environ.get("LOCALAPPDATA",str(Path.home()/"AppData"/"Local")))/"AlphentraBridge"
@@ -66,15 +68,30 @@ def cloud_post(base_url,key,payload):
         raise RuntimeError(detail) from exc
 
 def heartbeat_loop():
+    last_sync=0.0
     while not STOP.wait(45):
         try:
             token=unprotect_token()
             if not token: continue
             config=json.loads((data_dir()/"cloud.json").read_text(encoding="utf-8"))
             cloud_post(config["supabase_url"],config["publishable_key"],{"action":"heartbeat","device_token":token})
-        except Exception as exc: print("[bridge] Heartbeat failed:",str(exc))
+            now=__import__("time").monotonic()
+            if now-last_sync>=60:
+                try:
+                    terminals=sync_running_mt5_terminals()
+                    result=cloud_post(config["supabase_url"],config["publishable_key"],{"action":"sync_terminals","device_token":token,"terminals":terminals})
+                    print("[bridge] Automatic terminal sync:",result.get("synced",0),"record(s)")
+                    last_sync=now
+                except Exception as sync_error:
+                    print("[bridge] Automatic terminal sync failed:",str(sync_error)[:180])
+        except Exception as exc:
+            print("[bridge] Heartbeat failed:",str(exc))
 
 def start_heartbeat():
+    global HEARTBEAT_STARTED
+    with HEARTBEAT_LOCK:
+        if HEARTBEAT_STARTED: return
+        HEARTBEAT_STARTED=True
     threading.Thread(target=heartbeat_loop,name="AlphentraHeartbeat",daemon=True).start()
 
 def discover_mt5_installations():
