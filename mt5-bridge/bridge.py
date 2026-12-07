@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-VERSION="0.4.0"
+VERSION="0.5.0"
 HOST="127.0.0.1"
 PORT=int(os.environ.get("ALPHENTRA_BRIDGE_PORT","8765"))
 ALLOWED_ORIGIN=os.environ.get("ALPHENTRA_ALLOWED_ORIGIN","http://localhost:3000").rstrip("/")
@@ -167,12 +167,22 @@ class Handler(BaseHTTPRequestHandler):
         else: self.send_json(404,{"error":"not_found"})
     def do_POST(self):
         route=urlparse(self.path).path
-        if route not in ("/api/pair","/api/terminals/sync"): self.send_json(404,{"error":"not_found"}); return
+        if route not in ("/api/pair","/api/terminals/sync","/api/ea-instances/sync"): self.send_json(404,{"error":"not_found"}); return
         if not self.origin_ok(): self.send_json(403,{"error":"origin_not_allowed"}); return
         try:
             length=int(self.headers.get("Content-Length","0"))
             if length<1 or length>8192: self.send_json(413,{"error":"invalid_request_size"}); return
             body=json.loads(self.rfile.read(length).decode())
+            if route=="/api/ea-instances/sync":
+                token=unprotect_token()
+                if not token: raise RuntimeError("Pair this PC with Alphentra before syncing EA instances.")
+                config=json.loads((data_dir()/"cloud.json").read_text(encoding="utf-8"))
+                terminal_path=str(body.get("terminal_path","")).strip()
+                instances=body.get("instances")
+                if not terminal_path or len(terminal_path)>500 or not isinstance(instances,list) or len(instances)>100:
+                    raise ValueError("Invalid EA instance report.")
+                result=cloud_post(config["supabase_url"],config["publishable_key"],{"action":"sync_ea_instances","device_token":token,"terminal_path":terminal_path,"instances":instances})
+                self.send_json(200,{"synced":result.get("synced",0)}); return
             if route=="/api/terminals/sync":
                 token=unprotect_token()
                 if not token: raise RuntimeError("Pair this PC with Alphentra before syncing.")
