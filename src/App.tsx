@@ -13,6 +13,7 @@ import AlphentraBridge from './AlphentraBridge'
 import MT5Accounts from './MT5Accounts'
 import MyEAs from './MyEAs'
 import EASubmissions from './EASubmissions'
+import EASubmissionForm from './EASubmissionForm'
 
 type Area='customer'|'admin'
 type Profile={id:string;email:string;display_name:string|null;created_at:string}
