@@ -13,7 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-VERSION="0.2.0"
+VERSION="0.3.0"
 HOST="127.0.0.1"
 PORT=int(os.environ.get("ALPHENTRA_BRIDGE_PORT","8765"))
 ALLOWED_ORIGIN=os.environ.get("ALPHENTRA_ALLOWED_ORIGIN","http://localhost:3000").rstrip("/")
@@ -101,6 +101,34 @@ def discover_mt5_installations():
     except ImportError: pass
     return sorted(found.values(),key=lambda x:x["executable"].lower())
 
+def sync_running_mt5_terminals():
+    """Read account metadata from already-running terminals only; never launch/login."""
+    if os.name != "nt": raise RuntimeError("MT5 account discovery requires Windows.")
+    try:
+        import MetaTrader5 as mt5
+        import psutil
+    except ImportError as exc:
+        raise RuntimeError("Install bridge requirements: python -m pip install -r requirements.txt") from exc
+    running = {str(Path(proc.info["exe"]).resolve()).lower() for proc in psutil.process_iter(["exe"]) if proc.info.get("exe")}
+    results = []
+    for item in discover_mt5_installations():
+        exe = str(Path(item["executable"]).resolve())
+        record = {"terminal_name": item["name"], "terminal_path": exe, "connection_status": "disconnected", "account_login_masked": None, "broker_server": None, "account_currency": None, "account_company": None, "terminal_build": None}
+        if exe.lower() not in running:
+            results.append(record); continue
+        try:
+            if not mt5.initialize(path=exe, timeout=5000):
+                results.append(record); continue
+            try:
+                terminal = mt5.terminal_info(); account = mt5.account_info()
+                connected = bool(terminal and getattr(terminal, "connected", False) and account)
+                login = str(getattr(account, "login", "")) if account else ""
+                record.update({"terminal_name": str(getattr(terminal, "name", item["name"])) if terminal else item["name"], "terminal_path": str(Path(getattr(terminal, "path", str(Path(exe).parent))).resolve()), "connection_status": "connected" if connected else "disconnected", "account_login_masked": ("••••" + login[-4:]) if len(login) >= 4 else ("••••" if login else None), "broker_server": getattr(account, "server", None) if account else None, "account_currency": getattr(account, "currency", None) if account else None, "account_company": getattr(account, "company", None) if account else None, "terminal_build": str(getattr(terminal, "build", "")) if terminal else None})
+            finally: mt5.shutdown()
+        except Exception as exc:
+            print("[bridge] MT5 discovery failed:", str(exc)[:160])
+        results.append(record)
+    return results
 class Handler(BaseHTTPRequestHandler):
     server_version="AlphentraBridge/"+VERSION
     def send_json(self,status,payload):
@@ -121,12 +149,20 @@ class Handler(BaseHTTPRequestHandler):
             items=discover_mt5_installations(); self.send_json(200,{"terminals":items,"count":len(items),"discovery_only":True})
         else: self.send_json(404,{"error":"not_found"})
     def do_POST(self):
-        if urlparse(self.path).path!="/api/pair": self.send_json(404,{"error":"not_found"}); return
+        route=urlparse(self.path).path
+        if route not in ("/api/pair","/api/terminals/sync"): self.send_json(404,{"error":"not_found"}); return
         if not self.origin_ok(): self.send_json(403,{"error":"origin_not_allowed"}); return
         try:
             length=int(self.headers.get("Content-Length","0"))
             if length<1 or length>8192: self.send_json(413,{"error":"invalid_request_size"}); return
             body=json.loads(self.rfile.read(length).decode())
+            if route=="/api/terminals/sync":
+                token=unprotect_token()
+                if not token: raise RuntimeError("Pair this PC with Alphentra before syncing.")
+                config=json.loads((data_dir()/"cloud.json").read_text(encoding="utf-8"))
+                terminals=sync_running_mt5_terminals()
+                result=cloud_post(config["supabase_url"],config["publishable_key"],{"action":"sync_terminals","device_token":token,"terminals":terminals})
+                self.send_json(200,{"synced":result.get("synced",0),"terminals":terminals}); return
             code=str(body.get("code","")); name=str(body.get("device_name","Windows PC")).strip()
             base=str(body.get("supabase_url","")).strip(); key=str(body.get("publishable_key","")).strip()
             if len(code)!=48 or len(name)<2 or len(name)>100 or not base.startswith("https://") or not key: raise ValueError("Invalid pairing request or cloud configuration.")
