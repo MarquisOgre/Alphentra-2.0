@@ -58,9 +58,7 @@ export function WorkspaceApp({initialArea,canAccessAdmin,userId,userEmail,isCrea
   const eth=window.ethereum
   if(!eth)return
   try{
-   const [accounts,chain]=await Promise.all([eth.request({method:'eth_accounts'}),eth.request({method:'eth_chainId'})])
-   const list=Array.isArray(accounts)?accounts as string[]:[]
-   setWalletAddress(list[0]??'')
+   const chain=await eth.request({method:'eth_chainId'})
    if(typeof chain==='string')setWalletChain(chain)
   }catch{ /* provider may be locked or unavailable */ }
  }
@@ -78,8 +76,8 @@ export function WorkspaceApp({initialArea,canAccessAdmin,userId,userEmail,isCrea
   const eth=window.ethereum
   if(!eth)return
   let alive=true
-  const updateAccounts=(accounts:unknown)=>{if(!alive)return;const list=Array.isArray(accounts)?accounts as string[]:[];setWalletAddress(list[0]??'');setWalletVerified(false);setWalletNotice('');setWalletBalance('')}
-  const updateChain=(chain:unknown)=>{if(!alive||typeof chain!=='string')return;setWalletChain(chain);setWalletVerified(false);setWalletNotice('Network changed — please verify your wallet again.');setWalletBalance('')}
+  const updateAccounts=(accounts:unknown)=>{if(!alive)return;const list=Array.isArray(accounts)?accounts as string[]:[];if(!list[0]||!walletAddress||list[0].toLowerCase()!==walletAddress.toLowerCase()){setWalletAddress('');setWalletVerified(false);setWalletNotice('Wallet account changed. Connect and sign again.');setWalletBalance('')}}
+  const updateChain=(chain:unknown)=>{if(!alive||typeof chain!=='string')return;setWalletChain(chain);setWalletAddress('');setWalletVerified(false);setWalletNotice('Network changed. Connect and sign again to verify this wallet.');setWalletBalance('')}
   eth.on?.('accountsChanged',updateAccounts);eth.on?.('chainChanged',updateChain)
   eth.on?.('disconnect',()=>{if(alive){setWalletAddress('');setWalletChain('');setWalletBalance('')}})
   return()=>{alive=false;eth.removeListener?.('accountsChanged',updateAccounts);eth.removeListener?.('chainChanged',updateChain)}
