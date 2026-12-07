@@ -126,3 +126,50 @@
 .ea-footnote{font-size:8px;line-height:1.6;margin-top:17px;color:#71869b}
 @media(max-width:1050px){.ea-product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.ea-toolbar{align-items:flex-start;flex-direction:column}.ea-form-grid,.ea-product-grid{grid-template-columns:1fr}.ea-filters{align-items:stretch;flex-direction:column}.ea-filters .user-search{min-width:0}.ea-filters select{width:100%}}
+
+/* Typography aligned to the original Alphentra application.
+   Use native system fonts so rendering does not depend on external font downloads. */
+:root {
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+}
+html, body, button, input, select, textarea {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+body { font-size: 14px; line-height: 1.5; }
+.brand b { font-size: 14px; }
+.brand small { font-size: 9px; }
+.area-tabs button { font-size: 12px; }
+.nav-caption, .eyebrow { font-size: 10px; }
+.sidebar nav button { font-size: 12px; min-height: 36px; }
+.signout { font-size: 12px; }
+.topbar { font-size: 12px; }
+.status, .badge, .status-pill { font-size: 9px; }
+h1 { font-family: var(--font-display); font-size: 28px; line-height: 1.25; font-weight: 650; letter-spacing: -0.035em; }
+h2 { font-family: var(--font-display); font-size: 16px; line-height: 1.35; font-weight: 600; letter-spacing: -0.02em; }
+p { font-size: 12px; line-height: 1.55; }
+button, input, select, textarea { font-size: 12px; }
+.card b { font-size: 13px; }
+.card span { font-size: 10px; }
+.overview-stat .stat-label { font-size: 9px; }
+.overview-stat small { font-size: 10px; }
+.panel-heading h2 { font-size: 14px; }
+.panel-heading p, .connection-empty small, .empty-state>p, .performance-empty>p { font-size: 10px; }
+.empty-state>b, .performance-empty>b { font-size: 12px; }
+.ea-toolbar h2 { font-size: 16px; }
+.ea-toolbar p, .ea-form-heading p { font-size: 11px; }
+.ea-form-grid label, .ea-product-card>p { font-size: 11px; }
+.ea-product-category { font-size: 9px; }
+.ea-product-card h3 { font-size: 15px; font-weight: 600; }
+.ea-price-row small { font-size: 8px; }
+.ea-price-row b { font-size: 12px; }
+.ea-primary, .ea-card-actions button, .ea-empty .ea-primary { font-size: 11px; }
+.ea-footnote { font-size: 9px; }
+.profile-form label, .auth-form label { font-size: 11px; }
+.profile-note, .placeholder p { font-size: 11px; }
+table { font-size: 11px; }
+th { font-size: 9px; }
+footer { font-size: 9px; }
+
