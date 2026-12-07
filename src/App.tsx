@@ -91,26 +91,28 @@ export function WorkspaceApp({initialArea,canAccessAdmin,userId,userEmail,isCrea
  const visibleProfiles=useMemo(()=>profiles.filter(p=>(p.email+' '+(p.display_name??'')).toLowerCase().includes(userSearch.toLowerCase())),[profiles,userSearch])
  const filteredEAs=eaProducts.filter(product=>(product.name+' '+product.summary+' '+product.strategy_type).toLowerCase().includes(eaSearch.toLowerCase()))
  async function connectWallet(){
-  setWalletError('');setWalletNotice('')
+  setWalletError('');setWalletNotice('');setWalletVerified(false)
   if(!window.ethereum){setWalletError('MetaMask is not detected. Install the MetaMask browser extension, then refresh this page.');return}
   setWalletBusy(true)
-  try{const accounts=await window.ethereum.request({method:'eth_requestAccounts'});const list=Array.isArray(accounts)?accounts as string[]:[];if(!list[0])throw new Error('No wallet account was selected.');setWalletAddress(list[0]);const chain=await window.ethereum.request({method:'eth_chainId'});if(typeof chain==='string')setWalletChain(chain);setWalletNotice('Wallet connected successfully.')}
-  catch(error){const e=error as {code?:number;message?:string};setWalletError(e.code===4001?'Connection request was rejected in MetaMask.':e.message??'Wallet connection failed.')}
-  finally{setWalletBusy(false)}
- }
- async function verifyWallet(){
-  if(!window.ethereum||!walletAddress){setWalletError('Connect MetaMask before verifying your wallet.');return}
-  setWalletBusy(true);setWalletError('');setWalletNotice('')
   try{
-   const message = ['Alphentra 2.0 Wallet Verification','','Sign this message to prove you control this wallet.','This is NOT a transaction. It will not move tokens or spend gas.','','Domain: '+window.location.host,'Wallet: '+walletAddress,'Chain ID: '+walletChain,'Timestamp: '+new Date().toISOString()].join('\n')
-   const signature=await window.ethereum.request({method:'personal_sign',params:[message,walletAddress]})
+   const accounts=await window.ethereum.request({method:'eth_requestAccounts'})
+   const list=Array.isArray(accounts)?accounts as string[]:[]
+   const selected=list[0]
+   if(!selected)throw new Error('No wallet account was selected.')
+   const chain=await window.ethereum.request({method:'eth_chainId'})
+   if(typeof chain!=='string')throw new Error('Could not read the selected wallet network.')
+   const message=['Alphentra 2.0 Wallet Connection','','Sign this message to connect and verify ownership of this wallet.','This is NOT a transaction. It will not move tokens or spend gas.','','Domain: '+window.location.host,'Wallet: '+selected,'Chain ID: '+chain,'Timestamp: '+new Date().toISOString()].join('\\n')
+   const signature=await window.ethereum.request({method:'personal_sign',params:[message,selected]})
    if(typeof signature!=='string'||!signature.startsWith('0x'))throw new Error('MetaMask did not return a valid signature.')
-   const [accounts,chain]=await Promise.all([window.ethereum.request({method:'eth_accounts'}),window.ethereum.request({method:'eth_chainId'})])
-   const activeAccounts=Array.isArray(accounts)?accounts:[]
-   if(activeAccounts[0]?.toLowerCase()!==walletAddress.toLowerCase()||chain!==walletChain)throw new Error('The active wallet or network changed during verification. Please reconnect and try again.')
-   setWalletVerified(true);setWalletNotice('Wallet signature approved. Wallet verified for this session.')
-  }catch(error){const e=error as {code?:number;message?:string};setWalletVerified(false);setWalletError(e.code===4001?'Signature request was rejected in MetaMask.':e.message??'Wallet verification failed.')}
-  finally{setWalletBusy(false)}
+   const [activeAccounts,activeChain]=await Promise.all([window.ethereum.request({method:'eth_accounts'}),window.ethereum.request({method:'eth_chainId'})])
+   const activeList=Array.isArray(activeAccounts)?activeAccounts as string[]:[]
+   if(activeList[0]?.toLowerCase()!==selected.toLowerCase()||activeChain!==chain)throw new Error('The active wallet or network changed during signing. Please try again.')
+   setWalletAddress(selected);setWalletChain(chain);setWalletVerified(true);setWalletNotice('Wallet connected and verified successfully.')
+  }catch(error){
+   const e=error as {code?:number;message?:string}
+   setWalletAddress('');setWalletVerified(false)
+   setWalletError(e.code===4001?'MetaMask request was rejected. Your wallet has not been connected to Alphentra.':e.message??'Wallet connection and verification failed.')
+  }finally{setWalletBusy(false)}
  }
  async function switchNetwork(testnet=false){
   if(!window.ethereum)return
@@ -131,7 +133,7 @@ export function WorkspaceApp({initialArea,canAccessAdmin,userId,userEmail,isCrea
  function changeArea(next:Area){setArea(next);setActive(next==='admin'?'Admin Overview':'Overview');window.history.replaceState({},'',next==='admin'?'/admin':'/app')}
  return <div className="workspace"><aside className="sidebar"><div className="brand"><img className="brand-logo" src="/logo.png" alt="Alphentra"/></div><nav>{items.map(([name,Icon])=><button key={name} className={active===name?'nav-active':''} onClick={()=>setActive(name)}><Icon size={17}/>{name}</button>)}</nav><button className="signout" onClick={onSignOut}>Sign out</button></aside>
  <main className="content"><header className="topbar"><div className="header-area-tabs"><button className={area==='customer'?'selected':''} onClick={()=>changeArea('customer')}>Workspace</button>{canAccessAdmin&&<button className={area==='admin'?'selected':''} onClick={()=>changeArea('admin')}>Admin</button>}</div><div className="topbar-wallet">
- {!walletAddress?<button className="wallet-connect" onClick={()=>void connectWallet()} disabled={walletBusy}><Wallet size={15}/>{walletBusy?'Connecting…':'Connect MetaMask'}</button>:<div className="wallet-control"><button className="wallet-connected-trigger" onClick={()=>setWalletMenuOpen(v=>!v)} aria-expanded={walletMenuOpen}><span className="wallet-avatar"><Wallet size={15}/></span><span className="wallet-trigger-copy"><b>{shortAddress(walletAddress)}</b><small>{chainLabel(walletChain)}</small></span><ChevronDown size={14}/></button>{!walletVerified&&<button className="wallet-verify-button" onClick={()=>void verifyWallet()} disabled={walletBusy}>{walletBusy?'Waiting…':'Verify Wallet'}</button>}{walletVerified&&<span className="wallet-verified-badge"><ShieldCheck size={13}/> Verified</span>}{walletMenuOpen&&<div className="wallet-dropdown"><div className="wallet-dropdown-address"><span>CONNECTED WALLET</span><b>{shortAddress(walletAddress)}</b><small>{walletBalance||'Reading native balance…'}</small></div><button onClick={()=>void copyAddress()}><Copy size={14}/> Copy address</button><button onClick={()=>void refreshBalance()}><RefreshCw size={14}/> Refresh balance</button><button onClick={()=>setWalletModalOpen(true)}><Settings size={14}/> Network settings</button>{explorerUrl&&<a href={explorerUrl+walletAddress} target="_blank" rel="noreferrer"><ExternalLink size={14}/> View on explorer</a>}<button className="wallet-disconnect" onClick={()=>void disconnectWallet()}>Disconnect from Alphentra</button></div>}</div>}
+ {!walletAddress?<button className="wallet-connect" onClick={()=>void connectWallet()} disabled={walletBusy}><Wallet size={15}/>{walletBusy?'Connecting…':'Connect MetaMask'}</button>:<div className="wallet-control"><button className="wallet-connected-trigger" onClick={()=>setWalletMenuOpen(v=>!v)} aria-expanded={walletMenuOpen}><span className="wallet-avatar"><Wallet size={15}/></span><span className="wallet-trigger-copy"><b>{shortAddress(walletAddress)}</b><small>{chainLabel(walletChain)}</small></span><ChevronDown size={14}/></button>{walletVerified&&<span className="wallet-verified-badge"><ShieldCheck size={13}/> Verified</span>}{walletMenuOpen&&<div className="wallet-dropdown"><div className="wallet-dropdown-address"><span>CONNECTED WALLET</span><b>{shortAddress(walletAddress)}</b><small>{walletBalance||'Reading native balance…'}</small></div><button onClick={()=>void copyAddress()}><Copy size={14}/> Copy address</button><button onClick={()=>void refreshBalance()}><RefreshCw size={14}/> Refresh balance</button><button onClick={()=>setWalletModalOpen(true)}><Settings size={14}/> Network settings</button>{explorerUrl&&<a href={explorerUrl+walletAddress} target="_blank" rel="noreferrer"><ExternalLink size={14}/> View on explorer</a>}<button className="wallet-disconnect" onClick={()=>void disconnectWallet()}>Disconnect from Alphentra</button></div>}</div>}
  </div></header>
  {(walletError||walletNotice)&&<div className={walletError?'wallet-alert wallet-alert-error':'wallet-alert'}>{walletError||walletNotice}<button onClick={()=>{setWalletError('');setWalletNotice('')}} aria-label="Dismiss"><X size={13}/></button></div>}
  {walletModalOpen&&<div className="wallet-modal-backdrop" onClick={()=>setWalletModalOpen(false)}><section className="wallet-modal" onClick={e=>e.stopPropagation()}><header><div><span>WALLET NETWORK</span><h2>Network settings</h2></div><button onClick={()=>setWalletModalOpen(false)} aria-label="Close"><X size={17}/></button></header><p>Choose the BNB network to use with Alphentra. MetaMask will ask you to approve the change.</p><button className={'wallet-network-option '+(walletChain===BSC_MAINNET?'active':'')} onClick={()=>void switchNetwork(false)} disabled={walletBusy}><span><b>BNB Smart Chain</b><small>Chain ID 56 · Mainnet · BNB</small></span><strong>{walletChain===BSC_MAINNET?'Connected':'Switch'}</strong></button><button className={'wallet-network-option '+(walletChain===BSC_TESTNET?'active':'')} onClick={()=>void switchNetwork(true)} disabled={walletBusy}><span><b>BNB Smart Chain Testnet</b><small>Chain ID 97 · Testnet · tBNB</small></span><strong>{walletChain===BSC_TESTNET?'Connected':'Switch'}</strong></button><div className="wallet-security-note"><ShieldCheck size={15}/> Alphentra only requests wallet access and public blockchain information. It never asks for your seed phrase or private key.</div></section></div>}
