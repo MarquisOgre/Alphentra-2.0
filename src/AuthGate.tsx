@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FormEvent, ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
 import { ArrowUpRight, ShieldCheck } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from './lib/supabase'
@@ -83,5 +83,5 @@ export default function AuthGate() {
 }
 
 function Brand(){return <div className="auth-brand"><div className="brand-mark">A</div><div className="brand-copy"><strong>ALPHENTRA</strong><span>TRADE BEYOND LIMITS.</span></div></div>}
-function AuthFrame({children}:{children:React.ReactNode}){return <main className="auth-shell">{children}<footer>ALPHENTRA 2.0 · MT5 AUTOMATION ECOSYSTEM</footer></main>}
+function AuthFrame({children}:{children:ReactNode}){return <main className="auth-shell">{children}<footer>ALPHENTRA 2.0 · MT5 AUTOMATION ECOSYSTEM</footer></main>}
 function AuthCard({children}:{children:React.ReactNode}){return <section className="auth-card">{children}</section>}
