@@ -137,6 +137,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not isinstance(token,str) or len(token)!=64: raise RuntimeError("Invalid device credential response.")
                 protect_token(token)
                 (data_dir()/"cloud.json").write_text(json.dumps({"supabase_url":base,"publishable_key":key}),encoding="utf-8")
+                cloud_post(base,key,{"action":"heartbeat","device_token":token})
             start_heartbeat()
             self.send_json(200,{"paired":True,"device":result.get("bridge",{}).get("device_name",name)})
         except Exception as exc: self.send_json(400,{"error":str(exc)[:180]})
