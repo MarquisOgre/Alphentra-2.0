@@ -188,3 +188,13 @@ footer { font-size: 9px; }
 .review-section{margin-top:22px}.review-heading{display:flex;align-items:center;gap:11px;margin-bottom:12px;color:var(--teal)}.review-heading h3{margin:0;color:var(--text);font-size:15px}.review-heading p{margin:4px 0 0;color:var(--muted);font-size:11px}
 .review-card{padding:16px;margin:10px 0;border:1px solid var(--border);border-radius:10px;background:var(--card)}.review-card-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.review-card-top b{font-size:14px}.review-card-top small,.review-card>small{color:var(--muted);font-size:10px}.review-card p{font-size:12px;line-height:1.65;color:var(--muted)}.review-card>a{font-size:12px;color:var(--teal)}.review-card textarea{display:block;width:100%;margin:12px 0;padding:10px;border:1px solid var(--border);border-radius:7px;background:#0b1725;color:var(--text);font:inherit;font-size:12px;resize:vertical}
 .review-actions{display:flex;gap:8px;flex-wrap:wrap}.review-actions button{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border:1px solid #23685f;border-radius:7px;background:#123a37;color:#8be4d7;font:inherit;font-size:11px;cursor:pointer}.review-actions button.danger{border-color:#713b45;background:#3a2028;color:#ffb3bd}.review-actions button:disabled{opacity:.5;cursor:wait}.ea-empty.compact{min-height:80px;padding:20px}
+
+/* Creator Centre */
+.creator-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.creator-metrics>div{padding:15px 17px;border:1px solid var(--border);border-radius:9px;background:var(--card)}
+.creator-metrics small{display:block;color:var(--muted);font-size:9px;letter-spacing:.07em}
+.creator-metrics b{display:block;margin-top:7px;font-size:22px;color:var(--text)}
+.creator-list-heading{margin-top:28px}
+.creator-rejection{padding:9px 10px;border-left:2px solid #e6a23c;background:#332a1a;color:#f1c77e!important;font-size:11px!important}
+.creator-updated{display:block;margin-top:12px;color:var(--muted);font-size:9px}
+@media(max-width:650px){.creator-metrics{grid-template-columns:1fr}}
