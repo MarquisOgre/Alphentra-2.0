@@ -9,6 +9,7 @@ function date(ts:string|null){return ts?new Date(ts).toLocaleString():'Not repor
 export default function AlphentraBridge({userId}:{userId:string}){
  const [bridges,setBridges]=useState<BridgeRow[]>([]),[terminals,setTerminals]=useState<TerminalRow[]>([])
  const [loading,setLoading]=useState(true),[error,setError]=useState('')\n const [localHealth,setLocalHealth]=useState<LocalHealth|null>(null),[localTerminals,setLocalTerminals]=useState<LocalTerminal[]>([])\n const [localChecking,setLocalChecking]=useState(false),[localError,setLocalError]=useState('')
+ const [pairing,setPairing]=useState(false),[pairMessage,setPairMessage]=useState('')
  const load=useCallback(async()=>{if(!supabase){setLoading(false);setError('Supabase is not configured.');return}setLoading(true);setError('')
   const b=await supabase.from('mt5_bridges').select('id,device_name,bridge_version,platform,status,last_seen_at,paired_at,revoked_at').eq('user_id',userId).order('paired_at',{ascending:false})
   if(b.error){setError(b.error.message);setLoading(false);return}
@@ -34,13 +35,27 @@ export default function AlphentraBridge({userId}:{userId:string}){
   finally{window.clearTimeout(timeout);setLocalChecking(false)}
  },[])
  
+ const pairThisPC=useCallback(async()=>{
+  if(!supabase)return
+  setPairing(true);setPairMessage('')
+  try{
+   const {data,error}=await supabase.functions.invoke('bridge-pairing',{body:{}})
+   if(error||!data?.code)throw new Error(data?.error??error?.message??'Could not create a pairing code.')
+   const response=await fetch('http://127.0.0.1:8765/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:data.code,device_name:'Alphentra Windows PC',supabase_url:import.meta.env.VITE_SUPABASE_URL,publishable_key:import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY})})
+   const result=await response.json()
+   if(!response.ok||!result.paired)throw new Error(result.error??'Local Bridge pairing failed.')
+   setPairMessage('This Windows PC is paired. Heartbeat reporting will run while the Bridge service stays open.')
+   await Promise.all([load(),checkLocalBridge()])
+  }catch(e){setPairMessage(e instanceof Error?e.message:'Pairing failed. Check that the local Bridge is running.')}
+  finally{setPairing(false)}
+ },[load,checkLocalBridge])
  const active=bridges.filter(b=>b.status!=='revoked'&&fresh(b.last_seen_at))
  return <div className="bridge-page">
   <section className="bridge-hero"><div className="bridge-hero-icon"><Activity size={23}/></div><div className="bridge-hero-copy"><span className={active.length?'bridge-live':'bridge-offline'}><i/>{active.length?'BRIDGE ONLINE':'NOT CONNECTED'}</span><h2>Alphentra Bridge for MetaTrader 5</h2><p>A secure local connector that links this workspace to MT5 terminals installed on your Windows computer. Trading remains inside your MT5 Expert Advisors.</p></div><button className="bridge-refresh" onClick={()=>void load()} disabled={loading}><RefreshCw size={14}/> Refresh</button></section>
   {error&&<div className="bridge-error"><AlertCircle size={15}/>{error}</div>}
-  <section className="bridge-panel bridge-local-panel"><div className="bridge-panel-head"><div><h3>Local Windows service</h3><p>Check whether the Bridge process is running on this computer. This is separate from cloud pairing.</p></div><button className="bridge-refresh" onClick={()=>void checkLocalBridge()} disabled={localChecking}><RefreshCw size={14}/>{localChecking?'Checking…':'Check this PC'}</button></div>
-   {localError&&<div className="bridge-error"><AlertCircle size={15}/>{localError}</div>}
-   {localHealth&&<><div className="bridge-local-health"><span className="bridge-local-running"><i/>LOCAL SERVICE RUNNING</span><span>Version {localHealth.version}</span><span>Platform {localHealth.platform}</span><span>MT5 discovery {localHealth.mt5_discovery}</span></div><div className="bridge-local-note">Local service detected. It is not paired to your Alphentra account; trading and account connection remain disabled.</div><div className="bridge-local-terminals"><b>Installations found on this PC: {localTerminals.length}</b>{localTerminals.length?localTerminals.map(t=><div key={t.executable}><span>{t.name}</span><small>{t.executable}</small></div>):<small>No MT5 installation paths found. Install MT5 or check its Windows registry entry.</small>}</div></>}
+  <section className="bridge-panel bridge-local-panel"><div className="bridge-panel-head"><div><h3>Local Windows service</h3><p>Check the local service and pair this PC to your signed-in Alphentra account.</p></div><div className="bridge-local-actions"><button className="bridge-refresh" onClick={()=>void checkLocalBridge()} disabled={localChecking}><RefreshCw size={14}/>{localChecking?'Checking…':'Check this PC'}</button><button className="bridge-pair-button" onClick={()=>void pairThisPC()} disabled={pairing||!!localHealth?.paired}><ShieldCheck size={14}/>{pairing?'Pairing…':localHealth?.paired?'Paired':'Pair this PC'}</button></div></div>
+   {localError&&<div className="bridge-error"><AlertCircle size={15}/>{localError}</div>}{pairMessage&&<div className={pairMessage.startsWith('This Windows PC')?'bridge-pair-success':'bridge-error'}>{pairMessage}</div>}
+   {localHealth&&<><div className="bridge-local-health"><span className="bridge-local-running"><i/>LOCAL SERVICE RUNNING</span><span>Version {localHealth.version}</span><span>Platform {localHealth.platform}</span><span>MT5 discovery {localHealth.mt5_discovery}</span><span>{localHealth.paired?'Cloud pairing active':'Not paired to cloud'}</span></div><div className="bridge-local-note">{localHealth.paired?'This device has a stored credential. Heartbeat reporting is active while the Bridge service is running. Trading remains disabled.':'Local service detected but not paired. Use Pair this PC to securely link this Windows device to your account.'}</div><div className="bridge-local-terminals"><b>Installations found on this PC: {localTerminals.length}</b>{localTerminals.length?localTerminals.map(t=><div key={t.executable}><span>{t.name}</span><small>{t.executable}</small></div>):<small>No MT5 installation paths found. Install MT5 or check its Windows registry entry.</small>}</div></>}
    {!localHealth&&!localError&&<div className="bridge-empty compact"><WifiOff size={20}/><span>Local service has not been checked yet.</span></div>}
   </section>
   <div className="bridge-stats"><div><span>REGISTERED BRIDGES</span><b>{bridges.filter(b=>b.status!=='revoked').length}</b></div><div><span>ONLINE NOW</span><b>{active.length}</b></div><div><span>MT5 TERMINALS</span><b>{terminals.length}</b></div></div>
