@@ -79,7 +79,7 @@ export default function AuthGate() {
   const isAdmin = role === 'admin' || role === 'super_admin'
   if (wantsAdmin && !isAdmin) return <AuthFrame><AuthCard><Brand/><h1>Admin access required</h1><p>This account does not have administrator permissions.</p><button className="button button-primary auth-submit" onClick={()=>{window.history.replaceState({},'','/app');window.location.reload()}}>Go to customer workspace</button><button className="auth-text-button" onClick={signOut}>Sign out</button></AuthCard></AuthFrame>
   const initialArea = wantsAdmin ? 'admin' : 'customer'
-  return <WorkspaceApp initialArea={initialArea} onSignOut={signOut}/>
+  return <WorkspaceApp initialArea={initialArea} canAccessAdmin={isAdmin} onSignOut={signOut}/>
 }
 
 function Brand(){return <div className="auth-brand"><div className="brand-mark">A</div><div className="brand-copy"><strong>ALPHENTRA</strong><span>TRADE BEYOND LIMITS.</span></div></div>}
