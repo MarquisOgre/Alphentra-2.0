@@ -24,7 +24,7 @@ function DetailBlock({title,icon:Icon,data}:{title:string;icon:typeof SlidersHor
  const arrays=Object.entries(obj).filter(([,v])=>Array.isArray(v))
  const primitives=Object.fromEntries(Object.entries(obj).filter(([,v])=>!Array.isArray(v)&&(!v||typeof v!=='object')))
  const nested=Object.entries(obj).filter(([,v])=>v&&typeof v==='object'&&!Array.isArray(v))
- return <section className="ea-tech-section"><h3><Icon size={15}/>{title}</h3>{Object.keys(primitives).length>0&&<ValueGrid data={primitives}/ >}{arrays.map(([key,value])=><div className="ea-tech-subsection" key={key}><h4>{label(key)}</h4><ul className="ea-tech-list">{(value as unknown[]).map((v,i)=><li key={i}>{textValue(v)}</li>)}</ul></div>)}{nested.map(([key,value])=><div className="ea-tech-subsection" key={key}><h4>{label(key)}</h4><ValueGrid data={value as Details}/></div>)}</section>
+ return <section className="ea-tech-section"><h3><Icon size={15}/>{title}</h3>{Object.keys(primitives).length>0&&<ValueGrid data={primitives}/>}{arrays.map(([key,value])=><div className="ea-tech-subsection" key={key}><h4>{label(key)}</h4><ul className="ea-tech-list">{(value as unknown[]).map((v,i)=><li key={i}>{textValue(v)}</li>)}</ul></div>)}{nested.map(([key,value])=><div className="ea-tech-subsection" key={key}><h4>{label(key)}</h4><ValueGrid data={value as Details}/></div>)}</section>
 }
 export default function EASubmissions({userId}:{userId:string}){
  const [rows,setRows]=useState<Submission[]>([])
