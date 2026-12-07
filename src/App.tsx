@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import type { FormEvent } from 'react'
 import { Activity, ArrowUpRight, Bell, Bot, Boxes, ClipboardCheck, CreditCard, Gauge, LayoutDashboard, LockKeyhole, Network, Package, Search, Settings, ShieldCheck, Users, Wallet, Workflow } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import Marketplace from './Marketplace'
@@ -29,10 +28,6 @@ export function WorkspaceApp({initialArea,canAccessAdmin,userId,userEmail,isCrea
  const items=area==='admin'?adminItems:isCreator?[...customerItems.slice(0,-1),['Creator Centre',Users] as const,['EA Submission',Package] as const,customerItems[customerItems.length-1]]:customerItems
  const [profiles,setProfiles]=useState<Profile[]>([])
  const [roles,setRoles]=useState<UserRole[]>([])
- const [profileName,setProfileName]=useState('')
- const [profileBusy,setProfileBusy]=useState(false)
- const [profileMessage,setProfileMessage]=useState('')
- const [profileError,setProfileError]=useState('')
  const [userSearch,setUserSearch]=useState('')
  const [dataLoading,setDataLoading]=useState(false)
  const [dataError,setDataError]=useState('')
@@ -46,7 +41,7 @@ export function WorkspaceApp({initialArea,canAccessAdmin,userId,userEmail,isCrea
  useEffect(()=>{if(!supabase||active!=='Users & Roles'||!canAccessAdmin)return;let alive=true;setDataLoading(true);setDataError('');Promise.all([supabase.from('profiles').select('id,email,display_name,created_at').order('created_at',{ascending:false}).limit(250),supabase.from('user_roles').select('user_id,role')]).then(([p,r])=>{if(!alive)return;if(p.error||r.error)setDataError('Could not load user records. Check administrator permissions and retry.');else{setProfiles((p.data??[]) as Profile[]);setRoles((r.data??[]) as UserRole[])}setDataLoading(false)});return()=>{alive=false}},[active,canAccessAdmin])
  const visibleProfiles=useMemo(()=>profiles.filter(p=>(p.email+' '+(p.display_name??'')).toLowerCase().includes(userSearch.toLowerCase())),[profiles,userSearch])
  const filteredEAs=eaProducts.filter(product=>(product.name+' '+product.summary+' '+product.strategy_type).toLowerCase().includes(eaSearch.toLowerCase()));
- async function saveProfile(e:FormEvent){e.preventDefault();if(!supabase)return;setProfileBusy(true);setProfileMessage('');setProfileError('');const {error}=await supabase.from('profiles').update({display_name:profileName.trim(),updated_at:new Date().toISOString()}).eq('id',userId);setProfileBusy(false);if(error)setProfileError(error.message);else setProfileMessage('Profile updated successfully.')}
+
  useEffect(()=>{const handler=(event:Event)=>{const target=(event as CustomEvent<string>).detail;if(target)setActive(target)};window.addEventListener('alphentra:navigate',handler);return()=>window.removeEventListener('alphentra:navigate',handler)},[])
  function changeArea(next:Area){setArea(next);setActive(next==='admin'?'Admin Overview':'Overview');window.history.replaceState({},'',next==='admin'?'/admin':'/app')}
  return <div className="workspace"><aside className="sidebar"><div className="brand"><img className="brand-logo" src="/logo.png" alt="Alphentra"/></div><nav>{items.map(([name,Icon])=><button key={name} className={active===name?'nav-active':''} onClick={()=>setActive(name)}><Icon size={17}/>{name}</button>)}</nav><button className="signout" onClick={onSignOut}>Sign out</button></aside>
