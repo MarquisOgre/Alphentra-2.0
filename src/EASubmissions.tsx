@@ -42,14 +42,15 @@ export default function EASubmissions({userId}:{userId:string}){
   {loading?<div className="ea-empty">Loading technical submissions…</div>:rows.length===0?<div className="ea-empty"><ClipboardList/><b>No technical submissions yet</b><p>Start by providing the EA source files. Technical details, strategy, risk and compatibility will be documented here.</p><button className="ea-primary" onClick={()=>setCreating(true)}>Create first submission</button></div>:<div className="ea-submission-list">{rows.map(row=>{
    const rowDetails=row.submission_details??{}
    const rowBasic=(rowDetails.basic_information??{}) as Details
-   const performance=(rowDetails.testing_and_performance??{}) as Details
+   const rowPresentation=(rowDetails.presentation??{}) as Details
+   const performance=(rowPresentation.performance_snapshot??rowDetails.testing_and_performance??{}) as Details
    const returnValue=performance.total_return??performance.return
    const hasVerifiedReturn=returnValue!==undefined&&performance.performance_claims_permitted===true
    return <article className="ea-submission-card" key={row.id}>
     <div className="ea-sub-card-head"><span className="ea-sub-card-icon"><ClipboardList size={19}/></span><div className="ea-sub-card-badges"><span className={'ea-status ea-status-'+row.status}>{row.status.replace('_',' ')}</span><span className="ea-sub-category">{row.category}</span></div><span className="ea-sub-performance">{hasVerifiedReturn?textValue(returnValue):'Performance not verified'}</span></div>
     <h3>{row.name}</h3><p className="ea-sub-summary">{row.summary}</p>
     <div className="ea-sub-byline">Created by {row.developer||textValue(rowBasic.developer)} · v{row.version}</div>
-    <div className="ea-sub-card-metrics"><div><span>VERSION</span><b>{row.version}</b></div><div><span>BACKTEST</span><b>{verificationLabel(String(performance.backtesting_report_status??'not_provided'))}</b></div></div>
+    <div className="ea-sub-card-metrics"><div><span>VERSION</span><b>{row.version}</b></div><div><span>BACKTEST</span><b>{verificationLabel(String(performance.verification_status??performance.backtesting_report_status??'not_provided'))}</b></div></div>
     <div className="ea-sub-card-footer"><span>{new Date(row.created_at).toLocaleDateString()}</span><button onClick={()=>setSelected(row)}><Eye size={14}/> View Strategy</button></div>
    </article>
   })}</div>}
