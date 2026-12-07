@@ -11,7 +11,7 @@ Deno.serve(async req=>{
  if(!auth.startsWith("Bearer "))return json({error:"authentication_required"},401);
  const url=Deno.env.get("SUPABASE_URL")!,anon=Deno.env.get("SUPABASE_ANON_KEY")!,service=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
  const userClient=createClient(url,anon,{global:{headers:{Authorization:auth}}});
- const {data:{user},error:userError}=await userClient.auth.getUser();
+ const {data:{user},error:userError}=await userClient.auth.getUser(auth.slice(7));
  if(userError||!user)return json({error:"invalid_session"},401);
  const admin=createClient(url,service,{auth:{autoRefreshToken:false,persistSession:false}});
  const code=hex(crypto.getRandomValues(new Uint8Array(24))),codeHash=await hash(code),expiresAt=new Date(Date.now()+300000).toISOString();

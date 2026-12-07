@@ -3,12 +3,16 @@ import { Activity, AlertCircle, Monitor, RefreshCw, ShieldCheck, WifiOff } from 
 import { supabase } from './lib/supabase'
 
 type BridgeRow={id:string;device_name:string;bridge_version:string|null;platform:string;status:string;last_seen_at:string|null;paired_at:string;revoked_at:string|null}
-type LocalTerminal={name:string;executable:string;source:string}\ntype LocalHealth={service:string;version:string;status:string;platform:string;mt5_discovery:string;timestamp:string;trading_enabled:boolean;paired:boolean}\ntype TerminalRow={id:string;bridge_id:string;terminal_name:string;broker_server:string|null;account_login_masked:string|null;account_currency:string|null;account_company:string|null;terminal_build:string|null;connection_status:string;last_seen_at:string|null}
+type LocalTerminal={name:string;executable:string;source:string}
+type LocalHealth={service:string;version:string;status:string;platform:string;mt5_discovery:string;timestamp:string;trading_enabled:boolean;paired:boolean}
+type TerminalRow={id:string;bridge_id:string;terminal_name:string;broker_server:string|null;account_login_masked:string|null;account_currency:string|null;account_company:string|null;terminal_build:string|null;connection_status:string;last_seen_at:string|null}
 function fresh(ts:string|null){return !!ts&&Date.now()-new Date(ts).getTime()<90_000}
 function date(ts:string|null){return ts?new Date(ts).toLocaleString():'Not reported'}
 export default function AlphentraBridge({userId}:{userId:string}){
  const [bridges,setBridges]=useState<BridgeRow[]>([]),[terminals,setTerminals]=useState<TerminalRow[]>([])
- const [loading,setLoading]=useState(true),[error,setError]=useState('')\n const [localHealth,setLocalHealth]=useState<LocalHealth|null>(null),[localTerminals,setLocalTerminals]=useState<LocalTerminal[]>([])\n const [localChecking,setLocalChecking]=useState(false),[localError,setLocalError]=useState('')
+ const [loading,setLoading]=useState(true),[error,setError]=useState('')
+ const [localHealth,setLocalHealth]=useState<LocalHealth|null>(null),[localTerminals,setLocalTerminals]=useState<LocalTerminal[]>([])
+ const [localChecking,setLocalChecking]=useState(false),[localError,setLocalError]=useState('')
  const [pairing,setPairing]=useState(false),[pairMessage,setPairMessage]=useState('')
  const load=useCallback(async()=>{if(!supabase){setLoading(false);setError('Supabase is not configured.');return}setLoading(true);setError('')
   const b=await supabase.from('mt5_bridges').select('id,device_name,bridge_version,platform,status,last_seen_at,paired_at,revoked_at').eq('user_id',userId).order('paired_at',{ascending:false})
