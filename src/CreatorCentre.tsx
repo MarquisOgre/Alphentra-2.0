@@ -27,10 +27,10 @@ export default function CreatorCentre({userId}:{userId:string}){
   e.preventDefault();if(!supabase)return
   setSaving(true);setError('');setMessage('')
   const slug=draft.name.trim().toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')
-  const values={name:draft.name.trim(),slug,summary:draft.summary.trim(),description:draft.description.trim(),strategy_type:draft.strategy_type,version:draft.version.trim(),monthly_price:draft.monthly_price===''?null:Number(draft.monthly_price),annual_price:draft.annual_price===''?null:Number(draft.annual_price),changelog:draft.changelog.trim(),...(submit?{status:'submitted'}:{})}
+  const values={name:draft.name.trim(),slug,summary:draft.summary.trim(),description:draft.description.trim(),strategy_type:draft.strategy_type,version:draft.version.trim(),monthly_price:draft.monthly_price===''?null:Number(draft.monthly_price),annual_price:draft.annual_price===''?null:Number(draft.annual_price),changelog:draft.changelog.trim(),status:submit?'submitted':'draft'}
   let result
   if(editing)result=await supabase.from('marketplace_products').update(values).eq('id',editing).eq('creator_id',userId)
-  else result=await supabase.from('marketplace_products').insert({...values,creator_id:userId,status:submit?'submitted':'draft'})
+  else result=await supabase.from('marketplace_products').insert({...values,creator_id:userId})
   setSaving(false)
   if(result.error){setError(result.error.code==='23505'?'That product URL name is already in use. Change the EA name.':result.error.message);return}
   setMessage(submit?'EA submitted for Alphentra review.':'Draft saved.')
