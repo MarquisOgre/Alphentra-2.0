@@ -1,0 +1,33 @@
+import { useCallback, useEffect, useState } from 'react'
+import { Activity, AlertCircle, CheckCircle2, Clock3, Download, Monitor, RefreshCw, ShieldCheck, WifiOff } from 'lucide-react'
+import { supabase } from './lib/supabase'
+
+type BridgeRow={id:string;device_name:string;bridge_version:string|null;platform:string;status:string;last_seen_at:string|null;paired_at:string;revoked_at:string|null}
+type TerminalRow={id:string;bridge_id:string;terminal_name:string;broker_server:string|null;account_login_masked:string|null;account_currency:string|null;account_company:string|null;terminal_build:string|null;connection_status:string;last_seen_at:string|null}
+function fresh(ts:string|null){return !!ts&&Date.now()-new Date(ts).getTime()<90_000}
+function date(ts:string|null){return ts?new Date(ts).toLocaleString():'Not reported'}
+export default function AlphentraBridge({userId}:{userId:string}){
+ const [bridges,setBridges]=useState<BridgeRow[]>([]),[terminals,setTerminals]=useState<TerminalRow[]>([])
+ const [loading,setLoading]=useState(true),[error,setError]=useState('')
+ const load=useCallback(async()=>{if(!supabase){setLoading(false);setError('Supabase is not configured.');return}setLoading(true);setError('')
+  const b=await supabase.from('mt5_bridges').select('id,device_name,bridge_version,platform,status,last_seen_at,paired_at,revoked_at').eq('user_id',userId).order('paired_at',{ascending:false})
+  if(b.error){setError(b.error.message);setLoading(false);return}
+  const rows=(b.data??[]) as BridgeRow[];setBridges(rows)
+  if(rows.length){const t=await supabase.from('mt5_terminals').select('id,bridge_id,terminal_name,broker_server,account_login_masked,account_currency,account_company,terminal_build,connection_status,last_seen_at').eq('user_id',userId).order('discovered_at',{ascending:false});if(t.error)setError(t.error.message);else setTerminals((t.data??[]) as TerminalRow[])}else setTerminals([])
+  setLoading(false)
+ },[userId])
+ useEffect(()=>{void load()},[load])
+ const active=bridges.filter(b=>b.status!=='revoked'&&fresh(b.last_seen_at))
+ return <div className="bridge-page">
+  <section className="bridge-hero"><div className="bridge-hero-icon"><Activity size={23}/></div><div className="bridge-hero-copy"><span className={active.length?'bridge-live':'bridge-offline'}><i/>{active.length?'BRIDGE ONLINE':'NOT CONNECTED'}</span><h2>Alphentra Bridge for MetaTrader 5</h2><p>A secure local connector that links this workspace to MT5 terminals installed on your Windows computer. Trading remains inside your MT5 Expert Advisors.</p></div><button className="bridge-refresh" onClick={()=>void load()} disabled={loading}><RefreshCw size={14}/> Refresh</button></section>
+  {error&&<div className="bridge-error"><AlertCircle size={15}/>{error}</div>}
+  <div className="bridge-stats"><div><span>REGISTERED BRIDGES</span><b>{bridges.filter(b=>b.status!=='revoked').length}</b></div><div><span>ONLINE NOW</span><b>{active.length}</b></div><div><span>MT5 TERMINALS</span><b>{terminals.length}</b></div></div>
+  <section className="bridge-panel"><div className="bridge-panel-head"><div><h3>Bridge devices</h3><p>Only paired devices with a recent heartbeat are shown as online.</p></div><span className="bridge-security"><ShieldCheck size={14}/> Owner-only access</span></div>
+   {loading?<div className="bridge-empty">Checking registered devices…</div>:bridges.length===0?<div className="bridge-empty"><WifiOff size={26}/><b>No Bridge paired</b><p>Your workspace has no registered Bridge device yet. The local Windows connector and secure pairing flow are the next installation step; this page will not report a connection until a real device checks in.</p></div>:<div className="bridge-device-list">{bridges.map(b=><article className="bridge-device" key={b.id}><div className="bridge-device-icon"><Monitor size={19}/></div><div className="bridge-device-copy"><b>{b.device_name}</b><small>{b.platform.toUpperCase()} · {b.bridge_version??'Version not reported'}</small><small>Paired {date(b.paired_at)} · Last heartbeat {date(b.last_seen_at)}</small></div><span className={b.status==='revoked'?'bridge-revoked':fresh(b.last_seen_at)&&b.status==='online'?'bridge-device-online':'bridge-device-offline'}><i/>{b.status==='revoked'?'REVOKED':fresh(b.last_seen_at)&&b.status==='online'?'ONLINE':'OFFLINE'}</span></article>)}</div>}
+  </section>
+  <section className="bridge-panel"><div className="bridge-panel-head"><div><h3>Discovered MT5 terminals</h3><p>Terminal details are supplied by the paired local Bridge.</p></div></div>
+   {terminals.length===0?<div className="bridge-empty compact"><Monitor size={22}/><span>No terminal discovery data has been received.</span></div>:<div className="bridge-terminal-list">{terminals.map(t=><article key={t.id}><div><b>{t.terminal_name}</b><small>{t.account_company??'Broker not reported'} · {t.broker_server??'Server unavailable'}</small><small>Account {t.account_login_masked??'—'} · {t.account_currency??'—'} · Build {t.terminal_build??'—'}</small></div><span className={t.connection_status==='connected'&&fresh(t.last_seen_at)?'bridge-device-online':'bridge-device-offline'}><i/>{t.connection_status==='connected'&&fresh(t.last_seen_at)?'CONNECTED':'DISCONNECTED'}</span></article>)}</div>}
+  </section>
+  <section className="bridge-setup"><div><h3>Windows setup</h3><p>The Bridge installer is not published yet. Pairing will be enabled only after the signed local service is ready.</p></div><ol><li><span>1</span><div><b>Install the Alphentra Bridge</b><small>Run the signed Windows installer on the same PC as MetaTrader 5.</small></div></li><li><span>2</span><div><b>Sign in and pair securely</b><small>Approve a short-lived one-time pairing request from your authenticated Alphentra workspace.</small></div></li><li><span>3</span><div><b>Select MT5 terminals</b><small>Choose the terminal instances to share. Account identifiers will be masked in the workspace.</small></div></li><li><span>4</span><div><b>Verify heartbeat and permissions</b><small>Review connection status before enabling EA installation or Strategy Tester jobs.</small></div></li></ol><div className="bridge-safety"><ShieldCheck size={15}/><span>The Bridge will bind to localhost, use authenticated pairing, and never expose a broker password or MT5 terminal control port to the public internet. No trade is initiated by this web page.</span></div></section>
+ </div>
+}
