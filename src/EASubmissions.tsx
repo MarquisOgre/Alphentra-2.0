@@ -1,5 +1,6 @@
 import { useCallback,useEffect,useState } from 'react'
 import { ClipboardList,Plus,RefreshCw,X,SlidersHorizontal,BarChart3,ShieldCheck,Monitor,FileCode2,Eye } from 'lucide-react'
+import type { LucideIcon } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import EASubmissionForm from './EASubmissionForm'
 
@@ -16,7 +17,7 @@ const label=(key:string)=>key.replace(/_/g,' ').replace(/\b\w/g,c=>c.toUpperCase
 function ValueGrid({data}:{data:Details}) {
  return <div className="ea-tech-grid">{Object.entries(data).map(([key,value])=><div className="ea-tech-field" key={key}><span>{label(key)}</span><strong>{textValue(value)}</strong></div>)}</div>
 }
-function DetailBlock({title,icon:Icon,data}:{title:string;icon:typeof SlidersHorizontal;data:unknown}) {
+function DetailBlock({title,icon:Icon,data}:{title:string;icon:LucideIcon;data:unknown}) {
  if(data===null||data===undefined)return null
  if(typeof data==='string'||typeof data==='number'||typeof data==='boolean')return <section className="ea-tech-section"><h3><Icon size={15}/>{title}</h3><div className="ea-tech-summary">{String(data)}</div></section>
  if(Array.isArray(data))return <section className="ea-tech-section"><h3><Icon size={15}/>{title}</h3><ul className="ea-tech-list">{data.map((v,i)=><li key={i}>{textValue(v)}</li>)}</ul></section>
