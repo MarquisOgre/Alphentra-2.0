@@ -1145,3 +1145,132 @@ input:focus,select:focus,textarea:focus{border-color:#00d9f5;box-shadow:0 0 0 3p
 .bridge-banner{background:linear-gradient(110deg,#06456b,#063657 65%,#034064);border-color:#087da0}
 .workspace .content>.page>footer{position:relative;background:#001a33;border-top:1px solid #075b80;color:#9fc2d8}
 ::selection{background:#00d9f577;color:white}
+
+
+
+/* =========================================================
+   WORKSPACE SHELL REPAIR — layout only; Ocean Blue retained.
+   Prevent sidebar overlap, clipped content and horizontal page
+   overflow. Component-level scrolling remains available.
+   ========================================================= */
+*,*::before,*::after{box-sizing:border-box}
+html,body,#root{width:100%;min-width:0;min-height:100%;margin:0;overflow-x:hidden}
+body{min-width:320px}
+.workspace{
+ display:flex!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:100vh;
+ overflow-x:clip;
+}
+.workspace>.sidebar{
+ position:fixed!important;
+ inset:0 auto 0 0!important;
+ width:252px!important;
+ min-width:252px!important;
+ max-width:252px!important;
+ height:100vh!important;
+ min-height:0!important;
+ z-index:50!important;
+ overflow-y:auto!important;
+ overflow-x:hidden!important;
+ background:linear-gradient(180deg,#001d38 0%,#00172c 100%)!important;
+ border-right:1px solid #075b80!important;
+}
+.workspace>.sidebar nav{
+ display:flex!important;
+ flex-direction:column!important;
+ flex:1 1 auto!important;
+ min-width:0!important;
+ width:100%!important;
+ overflow-x:hidden!important;
+ overflow-y:auto!important;
+}
+.workspace>.sidebar nav button{
+ display:flex!important;
+ align-items:center!important;
+ width:100%!important;
+ min-width:0!important;
+ min-height:38px;
+ flex:0 0 auto!important;
+ margin:2px 0!important;
+ padding:9px 10px!important;
+ border:1px solid transparent!important;
+ border-radius:8px!important;
+ background:transparent!important;
+ color:#b8d3e5!important;
+ text-align:left!important;
+ font:500 12px/1.25 'DM Sans',sans-serif!important;
+ box-shadow:none!important;
+}
+.workspace>.sidebar nav button:hover,
+.workspace>.sidebar nav button.nav-active{
+ background:linear-gradient(100deg,#06466c,#075b80)!important;
+ border-color:#00cfe9!important;
+ color:#effcff!important;
+ box-shadow:0 0 16px #00cdeb38!important;
+}
+.workspace>.content{
+ display:flex!important;
+ flex:1 1 auto!important;
+ flex-direction:column!important;
+ width:calc(100% - 252px)!important;
+ min-width:0!important;
+ max-width:none!important;
+ margin:0 0 0 252px!important;
+ overflow-x:clip!important;
+}
+.workspace>.content>.topbar{
+ position:relative;
+ flex:0 0 68px;
+ width:100%!important;
+ min-width:0!important;
+ max-width:none!important;
+ box-sizing:border-box!important;
+}
+.workspace>.content>.page{
+ display:block;
+ flex:1 0 auto;
+ width:100%!important;
+ min-width:0!important;
+ max-width:none!important;
+ margin:0!important;
+ padding:30px clamp(18px,3vw,42px) 28px!important;
+ overflow-x:clip!important;
+}
+.workspace>.content>.page>*{min-width:0;max-width:100%}
+.workspace .content>.page>footer.workspace-footer{
+ position:relative!important;
+ inset:auto!important;
+ left:auto!important;right:auto!important;bottom:auto!important;
+ width:100%!important;
+ min-height:48px;
+ margin:28px 0 0!important;
+ padding:13px 20px!important;
+}
+
+/* At medium widths keep the desktop rail compact without overlaying content. */
+@media(max-width:900px) and (min-width:651px){
+ .workspace>.sidebar{width:215px!important;min-width:215px!important;max-width:215px!important}
+ .workspace>.content{width:calc(100% - 215px)!important;margin-left:215px!important}
+ .workspace>.content>.page{padding:24px 20px!important}
+}
+@media(max-width:650px){
+ .workspace{display:block!important;overflow:visible}
+ .workspace>.sidebar{
+  position:relative!important;inset:auto!important;
+  width:100%!important;min-width:0!important;max-width:none!important;
+  height:auto!important;max-height:280px!important;
+  border-right:0!important;border-bottom:1px solid #075b80!important;
+ }
+ .workspace>.content{
+  width:100%!important;min-width:0!important;
+  margin:0!important;overflow:visible!important;
+ }
+ .workspace>.content>.topbar{flex-basis:58px;padding:0 14px!important}
+ .workspace>.content>.page{padding:20px 14px 24px!important}
+ .workspace .content>.page>footer.workspace-footer{margin-top:20px!important}
+}
+
+/* Preserve horizontal scrolling only inside intentionally wide data widgets. */
+.table-wrap,.ea-lifecycle,.ea-rich-filters,.strategy-rule-list{max-width:100%;overflow-x:auto}
