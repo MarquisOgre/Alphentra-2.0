@@ -21,13 +21,16 @@ create table if not exists public.ea_subscription_orders (
 );
 create index if not exists ea_subscription_orders_user_created_idx on public.ea_subscription_orders(user_id, created_at desc);
 create index if not exists ea_subscription_orders_status_created_idx on public.ea_subscription_orders(status, created_at desc);
+create index if not exists ea_subscription_orders_ea_idx on public.ea_subscription_orders(ea_id);
 alter table public.ea_subscription_orders enable row level security;
 grant select on public.ea_subscription_orders to authenticated;
 grant all on public.ea_subscription_orders to service_role;
-create policy "Customers can view their own subscription orders" on public.ea_subscription_orders
-  for select to authenticated using ((select auth.uid()) = user_id);
-create policy "Admins can view all subscription orders" on public.ea_subscription_orders
-  for select to authenticated using ((select public.has_role((select auth.uid()), 'admin'::public.app_role)) or (select public.has_role((select auth.uid()), 'super_admin'::public.app_role)));
+create policy "Users and admins can view permitted subscription orders" on public.ea_subscription_orders
+  for select to authenticated using (
+    (select auth.uid()) = user_id
+    or (select public.has_role((select auth.uid()), 'admin'::public.app_role))
+    or (select public.has_role((select auth.uid()), 'super_admin'::public.app_role))
+  );
 
 create table if not exists public.ea_subscriptions (
   id uuid primary key default gen_random_uuid(),
@@ -48,10 +51,12 @@ create index if not exists ea_subscriptions_ea_status_idx on public.ea_subscript
 alter table public.ea_subscriptions enable row level security;
 grant select on public.ea_subscriptions to authenticated;
 grant all on public.ea_subscriptions to service_role;
-create policy "Customers can view their own EA subscriptions" on public.ea_subscriptions
-  for select to authenticated using ((select auth.uid()) = user_id);
-create policy "Admins can view all EA subscriptions" on public.ea_subscriptions
-  for select to authenticated using ((select public.has_role((select auth.uid()), 'admin'::public.app_role)) or (select public.has_role((select auth.uid()), 'super_admin'::public.app_role)));
+create policy "Users and admins can view permitted EA subscriptions" on public.ea_subscriptions
+  for select to authenticated using (
+    (select auth.uid()) = user_id
+    or (select public.has_role((select auth.uid()), 'admin'::public.app_role))
+    or (select public.has_role((select auth.uid()), 'super_admin'::public.app_role))
+  );
 
 create or replace function public.set_ea_subscription_updated_at()
 returns trigger language plpgsql set search_path = '' as $$
