@@ -1614,3 +1614,69 @@ hr{border-color:#16445f!important}
 
 /* Shared legacy semantic teal tokens now resolve to Ocean Blue accents. */
 :root{--teal:#00d9f5!important;--accent:#00d9f5!important;--accent-2:#00cbbb!important}
+
+
+
+/* Ocean Blue final chrome pass — top header, controls and fixed footer. */
+.workspace .content>.topbar{
+ background:linear-gradient(105deg,#04182b 0%,#06243d 55%,#041a30 100%)!important;
+ border-bottom:1px solid #087da0!important;
+ box-shadow:0 5px 22px #00101e88!important;
+ color:#effaff!important;
+}
+.workspace .topbar .header-area-tabs button{
+ background:transparent!important;
+ border:1px solid transparent!important;
+ color:#a8c8da!important;
+}
+.workspace .topbar .header-area-tabs button.selected{
+ background:linear-gradient(115deg,#075477,#087c99)!important;
+ border-color:#0795b4!important;
+ color:#c8faff!important;
+ box-shadow:0 0 14px #00cce933!important;
+}
+.workspace .topbar .header-area-tabs button:hover{
+ border-color:#087da0!important;color:#6cecff!important;background:#07334e!important;
+}
+.workspace .topbar .wallet-connect,
+.workspace .topbar .wallet-address,
+.workspace .topbar .wallet-verify-button{
+ background:linear-gradient(120deg,#075477,#07334f)!important;
+ border:1px solid #0786a8!important;
+ color:#9bf3ff!important;
+ box-shadow:0 0 12px #00cce91a!important;
+}
+.workspace .topbar .wallet-connect:hover,
+.workspace .topbar .wallet-address:hover,
+.workspace .topbar .wallet-verify-button:hover{
+ background:linear-gradient(120deg,#08749a,#075071)!important;
+ border-color:#00d9f5!important;color:#f0fdff!important;
+}
+.workspace .topbar .account-trigger{
+ background:#08243d!important;border:1px solid #17516f!important;color:#eaf9ff!important;
+}
+.workspace .topbar .account-trigger:hover,
+.workspace .topbar .account-trigger[aria-expanded=true]{
+ background:#0a3552!important;border-color:#00cce9!important;
+}
+.workspace .topbar .account-trigger>svg{color:#8edff0!important}
+.workspace .topbar .wallet-connected-trigger{
+ background:#08243d!important;border-color:#17516f!important;color:#eaf9ff!important;
+}
+.workspace .topbar .wallet-connected-trigger:hover{
+ background:#0a3552!important;border-color:#00cce9!important;
+}
+.workspace .content>.page>footer{
+ background:linear-gradient(100deg,#031426 0%,#06213a 55%,#031426 100%)!important;
+ border-top:1px solid #087da0!important;
+ color:#9bb9cd!important;
+ box-shadow:0 -8px 24px #0007,inset 0 1px #45dff10b!important;
+}
+.workspace .content>.page>footer span,
+.workspace .content>.page>footer a{
+ color:#9bb9cd!important;
+}
+.workspace .content>.page>footer b,
+.workspace .content>.page>footer strong{
+ color:#dff8ff!important;
+}
