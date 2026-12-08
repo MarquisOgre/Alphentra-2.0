@@ -1274,3 +1274,72 @@ body{min-width:320px}
 
 /* Preserve horizontal scrolling only inside intentionally wide data widgets. */
 .table-wrap,.ea-lifecycle,.ea-rich-filters,.strategy-rule-list{max-width:100%;overflow-x:auto}
+
+
+
+/* Final Ocean Blue surface pass — replace remaining legacy dashboard colours. */
+.workspace .content .overview-stat,
+.workspace .content .overview-panel{
+ background:linear-gradient(145deg,#082e4d 0%,#062947 68%,#05233e 100%)!important;
+ border:1px solid #075b80!important;
+ color:#edf9ff!important;
+ box-shadow:inset 0 1px 0 #27c8e51a,0 8px 22px #00101f35!important;
+}
+.workspace .content .overview-stat:hover,
+.workspace .content .overview-panel:hover{
+ border-color:#00bfe0!important;
+}
+.workspace .content .stat-icon,
+.workspace .content .connection-empty,
+.workspace .content .performance-empty>svg,
+.workspace .content .activity-empty svg{
+ color:#00d9f5!important;
+}
+.workspace .content .stat-label,
+.workspace .content .overview-stat small,
+.workspace .content .panel-heading p,
+.workspace .content .connection-empty small,
+.workspace .content .connection-footer,
+.workspace .content .activity-empty,
+.workspace .content .live-label{
+ color:#9fc2d8!important;
+}
+.workspace .content .overview-stat strong,
+.workspace .content .connection-empty b,
+.workspace .content .empty-state>b,
+.workspace .content .performance-empty>b{
+ color:#edf9ff!important;
+}
+.workspace .content .empty-icon,
+.workspace .content .bridge-symbol{
+ background:linear-gradient(145deg,#075071,#063657)!important;
+ border:1px solid #087da0!important;
+ color:#40eaff!important;
+}
+.workspace .content .connection-footer{
+ border-top-color:#075b80!important;
+}
+.workspace .content .connection-footer b{
+ color:#ffc45c!important;
+}
+.workspace .content .empty-state>button{
+ background:linear-gradient(120deg,#007da5,#00a9c9)!important;
+ border:1px solid #40eaff!important;
+ color:#001a2b!important;
+}
+.workspace .content .workspace-footer{
+ background:linear-gradient(90deg,#001a33,#052b49)!important;
+ border-top:1px solid #087da0!important;
+ color:#9fc2d8!important;
+ box-shadow:none!important;
+}
+.workspace .content .workspace-footer strong{color:#edf9ff!important}
+
+/* Bring remaining legacy card/form surfaces onto the same blue family. */
+.ea-create-form,.profile-panel,.users-panel,.overview-panel,
+.support-panel,.subscription-panel,.wallet-panel,.settings-card,
+.marketplace-card,.modal-card,.modal-content{
+ background:linear-gradient(145deg,#082e4d,#05233e 72%,#041d35)!important;
+ border-color:#075b80!important;
+ color:#edf9ff;
+}
