@@ -1,9 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Activity, ArrowDownLeft, ArrowUpRight, ArrowLeftRight, BadgeCheck, Coins, Copy, ExternalLink, History, LockKeyhole, RefreshCw, Send, ShieldCheck, Wallet, X, Zap } from 'lucide-react'
+import { Activity, ArrowDownLeft, BadgeCheck, Coins, Copy, ExternalLink, History, LockKeyhole, RefreshCw, Send, ShieldCheck, Wallet, X, Zap } from 'lucide-react'
 import './wallet-centre.css'
 
-type Provider={request:(args:{method:string;params?:unknown[]})=>Promise<unknown>}
-declare global { interface Window { ethereum?: Provider } }
 type Asset={symbol:'ALPH'|'USDT';name:string;contract:string;decimals:number;balance:string;configured:boolean}
 const short=(s:string)=>s? s.slice(0,6)+'…'+s.slice(-4):''
 const format=(v:string)=>{const n=Number(v);return Number.isFinite(n)?new Intl.NumberFormat('en-US',{maximumFractionDigits:5}).format(n):'—'}
@@ -22,8 +20,6 @@ export default function WalletCentre({address,chain,nativeBalance,onConnect,onRe
   {symbol:'ALPH',name:'Alphentra Token',contract:String(env.VITE_ALPH_TOKEN_ADDRESS??''),decimals:Number(env.VITE_ALPH_TOKEN_DECIMALS??18),balance:balances.ALPH??'—',configured:Boolean(env.VITE_ALPH_TOKEN_ADDRESS)},
   {symbol:'USDT',name:'Tether USD',contract:String(env.VITE_USDT_TOKEN_ADDRESS??''),decimals:18,balance:balances.USDT??'—',configured:Boolean(env.VITE_USDT_TOKEN_ADDRESS)}
  ]
- const ready=Boolean(address)&&mainnet
- const totalAssets=assets.filter(a=>a.configured).length
  async function loadBalances(){
   if(!address||!window.ethereum||!mainnet)return
   setLoading(true);setError('')
