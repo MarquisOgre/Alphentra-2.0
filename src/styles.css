@@ -1567,3 +1567,50 @@ hr{border-color:#16445f!important}
  .sidebar{background:linear-gradient(180deg,#061d33,#041426)!important;border-color:#087da0!important}
  .topbar{background:#041a2d!important;border-color:#087da0!important}
 }
+
+
+
+/* Ocean Blue finishing pass: remove legacy green/teal surfaces from shared page chrome. */
+.page-section-header{
+ border-color:#087da0!important;
+ background:radial-gradient(ellipse at 78% 0%,#087ba52b,transparent 48%),linear-gradient(112deg,#082b48 0%,#08243e 48%,#071b30 100%)!important;
+ box-shadow:0 12px 30px #0004,inset 0 1px #73eaff12!important;
+}
+.page-section-header:before{
+ background:linear-gradient(90deg,#087ca018,transparent 58%)!important;
+}
+.page-section-header-mark{
+ border-color:#0789ac!important;
+ background:linear-gradient(145deg,#075578,#08263e)!important;
+ box-shadow:inset 0 1px #ffffff0f,0 0 16px #00c9e51a!important;
+}
+.page-section-header-mark span{
+ border-color:#53eaff!important;
+ box-shadow:0 0 16px #00d9f555!important;
+}
+.page-section-header-copy>span{color:#54e7f5!important}
+.page-section-header-copy h1{color:#f1faff!important}
+.page-section-header-copy p{color:#a5c2d5!important}
+.page-section-header-accent,
+.page-section-header-accent:before,
+.page-section-header-accent:after{border-color:#25cde51c!important}
+.bridge-banner{
+ border-color:#087da0!important;
+ background:linear-gradient(105deg,#073d5d 0%,#082b49 62%,#063651 100%)!important;
+ box-shadow:inset 0 1px #70eaff12,0 8px 24px #0003!important;
+}
+.bridge-symbol{
+ border-color:#0789aa!important;background:#073b59!important;color:#3ce5f5!important;
+}
+.bridge-copy b{color:#f0faff!important}
+.bridge-copy p{color:#a4c2d5!important}
+.bridge-banner>button{
+ border-color:#078eae!important;color:#78eff9!important;background:#062c47!important;
+}
+.bridge-banner>button:hover{border-color:#00d9f5!important;background:#075474!important}
+.status-offline{color:#ffc45c!important}
+.status-offline i{background:#ffc45c!important}
+.connection-footer i{background:#ffc45c!important}
+
+/* Shared legacy semantic teal tokens now resolve to Ocean Blue accents. */
+:root{--teal:#00d9f5!important;--accent:#00d9f5!important;--accent-2:#00cbbb!important}
