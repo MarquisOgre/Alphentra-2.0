@@ -1,7 +1,7 @@
-import { supabase } from "@/lib/supabase";
+import { supabase } from "../supabase";
 import type { StrategyBar, StrategyDefinition } from "./condition-engine";
 import { runBacktest, type BacktestConfig, type BacktestResult } from "./backtest-engine-v2";
-import { loadMarketHistory, requestMarketHistory } from "@/lib/marketData";
+import { loadMarketHistory, requestMarketHistory } from "../marketData";
 import { ensurePersistedStrategy } from "./strategy-persistence";
 
 type Timeframe = "1m" | "5m" | "15m" | "1h" | "4h" | "1d";
