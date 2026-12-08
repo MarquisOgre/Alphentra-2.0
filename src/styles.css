@@ -433,3 +433,24 @@ footer { font-size: 9px; }
 .wallet-security-note{display:flex;align-items:flex-start;gap:9px;margin-top:15px;padding:12px;border:1px solid #24504c;border-radius:8px;background:#0d2829;color:#a4c9c4;font-size:9px;line-height:1.6}
 .wallet-security-note svg{flex:none;color:#67d7c5}
 @media(max-width:650px){.topbar{padding:0 12px}.topbar-wallet{gap:5px}.wallet-connect{min-height:34px;padding:0 9px!important;font-size:9px!important}.wallet-connected-trigger{min-width:0;gap:6px;padding-right:7px}.wallet-avatar{width:27px;height:27px}.wallet-trigger-copy b{font-size:9px}.wallet-trigger-copy small{display:none}.wallet-verify-button{min-height:31px;padding:0 7px;font-size:8px}.wallet-alert{top:65px;right:10px}.wallet-modal{padding:17px}}
+
+
+/* Header account dropdown */
+.topbar-actions{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:12px;min-width:0}
+.topbar-actions .topbar-wallet{margin-left:0}
+.account-control{position:relative;flex:none}
+.account-trigger{display:flex;align-items:center;gap:9px;min-height:42px;max-width:190px;padding:0 12px;border:1px solid #2b4056;border-radius:10px;background:#142235;color:#e8eff7}
+.account-trigger:hover,.account-trigger[aria-expanded="true"]{border-color:#438d87;background:#1a2c40}
+.account-trigger-name{max-width:145px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:700}
+.account-trigger>svg{color:#9aafc2}
+.account-dropdown{position:absolute;top:calc(100% + 10px);right:0;z-index:90;width:258px;padding:9px;background:#111d2d;border:1px solid #2b4056;border-radius:12px;box-shadow:0 18px 48px #000a}
+.account-dropdown-identity{display:grid;gap:5px;padding:13px 12px 15px;border-bottom:1px solid #28394c;margin-bottom:7px}
+.account-dropdown-identity b{font-size:12px;color:#f0f5fa}
+.account-dropdown-identity span{font-size:10px;color:#91a6ba;overflow-wrap:anywhere}
+.account-dropdown>button{width:100%;display:flex;align-items:center;gap:12px;padding:11px 12px;border:0;border-radius:7px;background:transparent;color:#d4deea;text-align:left;font-size:11px}
+.account-dropdown>button svg{color:#a6b8ca}
+.account-dropdown>button:hover{background:#1a3042;color:#78ded1}
+.account-dropdown-divider{height:1px;background:#28394c;margin:7px 2px}
+.account-dropdown>button.account-signout{color:#f0a5aa}
+.account-dropdown>button.account-signout svg{color:#f0a5aa}
+@media(max-width:650px){.topbar-actions{gap:6px}.account-trigger{min-height:36px;max-width:112px;padding:0 8px;gap:5px}.account-trigger-name{max-width:75px;font-size:9px}.account-dropdown{width:245px}.topbar-wallet .wallet-connected-trigger{min-width:0}}
