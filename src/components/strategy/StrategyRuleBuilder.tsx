@@ -304,7 +304,11 @@ export function StrategyRuleBuilder({
           </select>
         </div>
       </GlassCard>
-
+        </div>
+      </details>
+      <details className="strategy-accordion">
+        <summary><span>03 · Execution preferences</span><small>Direction, order type, trading sessions and limits</small></summary>
+        <div className="strategy-accordion-body">
       <GlassCard className="bg-surface/40 p-4">
         <div className="flex items-center gap-2"><Zap className="size-4 text-primary" /><p className="text-sm font-semibold">Execution blueprint</p><Badge variant="outline">Saved configuration</Badge></div>
         <p className="mt-1 text-xs text-muted-foreground">Define intended actions and order preferences. These settings are saved with the strategy but are not yet routed to the backtest simulator, MT5, or live execution.</p>
@@ -360,11 +364,6 @@ export function StrategyRuleBuilder({
         </div>
       </GlassCard>
         </div>
-      </details>
-      <details className="strategy-accordion">
-        <summary><span>03 · Execution preferences</span><small>Direction, order type, trading sessions and limits</small></summary>
-        <div className="strategy-accordion-body">
-      <GlassCard className="bg-surface/40 p-4">        </div>
       </details>
     </div>
   );
