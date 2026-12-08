@@ -191,7 +191,7 @@ export function StrategyRuleBuilder({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="text-sm font-semibold">Visual Strategy Builder</p>
+          <p className="text-sm font-semibold">Visual rule editor</p>
           <p className="text-xs text-muted-foreground">Drag indicator blocks into Entry or Exit, connect them with AND / OR logic, and configure each rule.</p>
         </div>
         <Badge variant="outline" className="border-primary/30 text-primary"><Activity className="mr-1 size-3" />Drag & drop</Badge>
