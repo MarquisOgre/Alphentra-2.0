@@ -1,4 +1,4 @@
-import { supabase } from "@/lib/supabase";
+import { supabase } from "../supabase";
 import { loadStrategyBacktestBars } from "./historical-backtest-v2";
 import { validateStrategyDefinition, type StrategyDefinition } from "./condition-engine";
 import { createInitialBacktestState } from "./backtest-engine-v2";
