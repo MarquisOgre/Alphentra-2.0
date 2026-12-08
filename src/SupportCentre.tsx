@@ -30,7 +30,7 @@ export default function SupportCentre({userId,isAdmin=false}:{userId:string;isAd
   const {error:e}=await supabase.from('support_messages').insert({ticket_id:selected.id,sender_id:userId,sender_type:isAdmin?'admin':'user',body})
   if(e){setError(e.message);setDraft(body);setBusy(false);return}
   if(!isAdmin&&selected.channel==='ai'&&selected.status==='ai_active'){const {data, error:invokeError}=await supabase.functions.invoke('alphentra-ai-support',{body:{ticket_id:selected.id,message:body}});if(invokeError)setNotice('Message saved. AI is unavailable right now; you can contact a human administrator.');else if(data?.fallback)setNotice('AI is using the built-in support guide until an API key is configured.')}
-  if(isAdmin){await supabase.from('support_tickets').update({status:'waiting_customer',channel:'human'}).eq('id',selected.id);setSelected({...selected,status:'waiting_customer',channel:'human'})}
+  if(isAdmin){await supabase.from('support_tickets').update({status:'waiting_customer',channel:'human'}).eq('id',selected.id);setSelected({...selected,status:'waiting_customer',channel:'human'})}else if(selected.channel==='human'&&selected.status==='waiting_customer'){await supabase.from('support_tickets').update({status:'open'}).eq('id',selected.id);setSelected({...selected,status:'open'})}
   await loadMessages(selected);await loadTickets();setBusy(false)
  }
  async function escalate(){if(!supabase||!selected)return;setBusy(true);const {error:e}=await supabase.from('support_tickets').update({channel:'human',status:'open'}).eq('id',selected.id);if(e)setError(e.message);else{setSelected({...selected,channel:'human',status:'open'});setNotice('Escalated to Alphentra Support. An administrator can reply here.');await loadTickets()}setBusy(false)}
