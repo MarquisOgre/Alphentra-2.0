@@ -715,3 +715,18 @@ footer { font-size: 9px; }
 .platform-settings-price-input span{color:#8caeb7;font-size:16px;font-weight:700}
 .platform-settings-price-input input{width:100%;min-width:0;padding:13px 0;border:0!important;outline:0;background:transparent!important;color:#f3fbfc;font-size:18px;font-weight:700}
 .platform-settings-price-input b{color:#8caeb7;font-size:11px;letter-spacing:.08em}
+
+
+/* Shared page header — consistent green-gradient treatment across workspace pages */
+.page-section-header{position:relative;isolation:isolate;display:flex;align-items:center;gap:17px;min-height:118px;margin:0 0 24px;padding:21px 23px;overflow:hidden;border:1px solid rgba(87,177,160,.38);border-radius:15px;background:radial-gradient(ellipse at 78% 0%,rgba(40,150,126,.24),transparent 48%),linear-gradient(112deg,#102f32 0%,#102b30 48%,#111e2c 100%);box-shadow:0 12px 30px rgba(0,0,0,.16)}
+.page-section-header:before{position:absolute;z-index:-1;content:"";inset:0;background:linear-gradient(90deg,rgba(32,128,111,.08),transparent 58%)}
+.page-section-header-mark{display:grid;place-items:center;flex:0 0 52px;width:52px;height:52px;border:1px solid rgba(103,208,185,.42);border-radius:13px;background:linear-gradient(145deg,rgba(30,111,99,.55),rgba(19,53,59,.82));box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.page-section-header-mark span{width:11px;height:11px;border:2px solid #8ce1cf;border-radius:4px;box-shadow:0 0 16px rgba(100,224,194,.3);transform:rotate(45deg)}
+.page-section-header-copy{position:relative;z-index:1;min-width:0;flex:1}
+.page-section-header-copy>span{display:block;margin-bottom:5px;color:#76d8c4;font-size:8px;font-weight:850;letter-spacing:1.45px}
+.page-section-header-copy h1{margin:0 0 4px;color:#f1f8f7;font-size:23px;line-height:1.25;font-weight:750;letter-spacing:-.035em}
+.page-section-header-copy p{margin:0;color:#a1bbb9;font-size:10px;line-height:1.55}
+.page-section-header-accent{position:absolute;right:28px;top:-42px;width:180px;height:180px;border:1px solid rgba(111,210,187,.11);border-radius:50%;pointer-events:none}
+.page-section-header-accent:before,.page-section-header-accent:after{position:absolute;content:"";border:1px solid rgba(111,210,187,.09);border-radius:50%}
+.page-section-header-accent:before{inset:17px}.page-section-header-accent:after{inset:36px}
+@media(max-width:650px){.page-section-header{min-height:100px;padding:16px;gap:12px;margin-bottom:18px}.page-section-header-mark{flex-basis:43px;width:43px;height:43px}.page-section-header-copy h1{font-size:19px}.page-section-header-accent{right:-55px}}
