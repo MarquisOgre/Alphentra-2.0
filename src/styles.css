@@ -454,3 +454,11 @@ footer { font-size: 9px; }
 .account-dropdown>button.account-signout{color:#f0a5aa}
 .account-dropdown>button.account-signout svg{color:#f0a5aa}
 @media(max-width:650px){.topbar-actions{gap:6px}.account-trigger{min-height:36px;max-width:112px;padding:0 8px;gap:5px}.account-trigger-name{max-width:75px;font-size:9px}.account-dropdown{width:245px}.topbar-wallet .wallet-connected-trigger{min-width:0}}
+
+
+/* Fixed workspace footer */
+.workspace .content> .page{padding-bottom:92px}
+.workspace .content> .page>footer{position:fixed;left:252px;right:0;bottom:0;z-index:35;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;margin:0;padding:13px 38px;background:#080e19;border-top:1px solid #20344a;color:#91a3b8;font-size:9px;letter-spacing:.35px;box-shadow:0 -8px 22px #050a1280}
+.workspace .content> .page>footer span{color:#91a3b8;letter-spacing:.2px}
+@media(max-width:900px){.workspace .content> .page>footer{left:215px;padding-left:26px;padding-right:26px}}
+@media(max-width:650px){.workspace .content> .page>footer{left:0;padding:12px 16px;min-height:44px;font-size:8px}.workspace .content> .page{padding-bottom:82px}}
