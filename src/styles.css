@@ -1710,3 +1710,95 @@ hr{border-color:#16445f!important}
   min-height:44px!important;
  }
 }
+
+
+
+/* =========================================================
+   OCEAN BLUE — migrate component-level legacy green/teal skins.
+   These overrides cover older module-specific CSS that does not
+   use the shared page-header/card tokens.
+   ========================================================= */
+
+/* Official EA catalogue */
+.ea-catalogue-hero{
+ border-color:#176181!important;
+ background:radial-gradient(ellipse at 85% 10%,#007fa833,transparent 42%),linear-gradient(120deg,#0a2945,#08243e 60%,#07304b)!important;
+ box-shadow:0 15px 38px #02081355!important;
+}
+.ea-catalogue-hero>div:first-child>span{color:#62e8f5!important}
+.ea-catalogue-hero h2{color:#effaff!important}
+.ea-catalogue-hero p{color:#a4c2d5!important}
+.ea-catalogue-hero-icon{
+ border-color:#087fa1!important;
+ background:linear-gradient(145deg,#075173,#082943)!important;
+ color:#4ce5f5!important;
+ box-shadow:0 10px 30px #020e1c!important;
+}
+.ea-catalogue-empty,.ea-empty{
+ border-color:#214d69!important;
+ background:linear-gradient(145deg,#0a2036,#071a2d)!important;
+ color:#e9f8ff!important;
+}
+.ea-catalogue-empty .empty-icon,.ea-empty .empty-icon{
+ border-color:#087fa1!important;background:#073b59!important;color:#3ce5f5!important;
+}
+.ea-catalogue-empty b,.ea-empty b{color:#eaf9ff!important}
+.ea-catalogue-empty p,.ea-empty p{color:#9bb9cd!important}
+.ea-catalogue-search,.ea-catalogue-search input{
+ background:#041a2e!important;border-color:#205774!important;color:#eaf9ff!important;
+}
+.ea-catalogue-card,.ea-catalogue-modal{
+ background:linear-gradient(150deg,#0a2945,#061b30)!important;
+ border-color:#175675!important;color:#eaf9ff!important;
+}
+.ea-catalogue-modal>header{
+ background:radial-gradient(ellipse at 80% 0%,#007b9f33,transparent 48%),#08243e!important;
+ border-color:#17516e!important;
+}
+.ea-catalogue-modal-kicker{color:#59e5f3!important}
+.ea-catalogue-modal>header h2{color:#f0faff!important}
+.ea-catalogue-modal>header p{color:#a4c2d5!important}
+.ea-catalogue-modal>footer{border-color:#174b68!important;background:#071e34!important}
+
+/* Marketplace and creator application components */
+.marketplace .ea-toolbar h2{color:#f0faff!important}
+.marketplace .ea-toolbar p,.marketplace .ea-footnote{color:#9bb9cd!important}
+.marketplace .ea-product-card,.marketplace .ea-create-form,
+.marketplace .creator-status{
+ background:linear-gradient(150deg,#0a2945,#061b30)!important;
+ border-color:#175675!important;color:#eaf9ff!important;
+}
+.marketplace .ea-product-icon{
+ border-color:#087fa1!important;background:#073b59!important;color:#3ce5f5!important;
+}
+.marketplace .ea-product-category{color:#59dff0!important}
+.marketplace .ea-product-card h3{color:#effaff!important}
+.marketplace .ea-product-card p{color:#a4c2d5!important}
+.marketplace .ea-price-row{border-color:#174b68!important}
+.marketplace .ea-price-row small{color:#8eafc4!important}
+.marketplace .ea-price-row b{color:#eaf9ff!important}
+.marketplace .ea-status-published{background:#063b4c!important;border-color:#087fa1!important;color:#70eafa!important}
+.marketplace .ea-empty{
+ border-color:#214d69!important;background:linear-gradient(145deg,#0a2036,#071a2d)!important;
+}
+.marketplace .ea-footnote svg{color:#42deef!important}
+.marketplace .creator-status>svg{color:#43e3f2!important}
+.marketplace .ea-form-heading b{color:#effaff!important}
+.marketplace .ea-form-heading p{color:#9bb9cd!important}
+
+/* Platform settings / treasury panels */
+.platform-settings-hero{
+ border-color:#176181!important;
+ background:radial-gradient(ellipse at 78% 0%,#007fa833,transparent 48%),linear-gradient(120deg,#0a2945,#071e35)!important;
+}
+.platform-settings-hero-icon{
+ border-color:#087fa1!important;background:#073b59!important;color:#43e4f4!important;
+}
+.platform-settings-hero h1,.platform-settings-hero h2,
+.platform-settings-hero b{color:#effaff!important}
+.platform-settings-hero p{color:#a4c2d5!important}
+
+/* Shared old teal/green status and decorative treatments */
+.live-label,.ea-status,.creator-badge{
+ border-color:#087fa1!important;background:#07364f!important;color:#7ceafa!important;
+}
