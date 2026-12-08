@@ -32,7 +32,13 @@ export default function EABuilder({userId}:{userId:string}){
  const canGo=(s:WorkflowStep)=>s==='design'||(s==='backtest'&&!!saved)||(s==='stress'&&!!backtest)||(s==='forward'&&!!stress)
  return <div className="ea-builder strategy-lab">
   <div className="ea-toolbar"><div><h2>EA Builder</h2><p>Build, backtest, stress-test and validate strategies through the MT5 market-data and paper-simulation workflow.</p></div><button className="ea-primary" onClick={newStrategy}><Plus size={14}/> New strategy</button></div>
-  <div className="strategy-builder-workflow">{steps.map(([id,num,label])=><button key={id} className={'strategy-workflow-step '+(step===id?'active':'')+(canGo(id)?' available':'')} onClick={()=>{if(canGo(id))setStep(id)}} disabled={!canGo(id)}><span>{num}</span><b>{label}</b><i/></button>)}</div>
+  <div className="strategy-workflow-picker">
+   <label htmlFor="ea-workflow-step">Workflow stage</label>
+   <select id="ea-workflow-step" value={step} onChange={event=>{const next=event.target.value as WorkflowStep;if(canGo(next))setStep(next)}}>
+    {steps.map(([id,num,label])=><option key={id} value={id} disabled={!canGo(id)}>{num} · {label}{canGo(id)?'':' · Complete previous stage first'}</option>)}
+   </select>
+   <span className="strategy-workflow-hint">Complete each stage to unlock the next.</span>
+  </div>
   {error&&<div className="auth-error">{error}</div>}{notice&&<div className="auth-notice">{notice}</div>}
   {step==='design'&&<div className="strategy-builder-grid">
    <section className="strategy-builder-editor">
