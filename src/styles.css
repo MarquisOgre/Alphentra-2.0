@@ -559,3 +559,16 @@ footer { font-size: 9px; }
 @media(min-width:1150px){.support-layout:has(.support-admin-panel){grid-template-columns:260px minmax(0,1fr) 190px}}
 @media(max-width:850px){.support-layout{grid-template-columns:220px minmax(0,1fr)}.support-admin-panel{grid-column:1/-1;grid-row:2;border-left:0;border-top:1px solid #293141;grid-template-columns:repeat(3,minmax(0,1fr))}.support-admin-panel>b{grid-column:1/-1}.support-admin-facts{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:620px){.support-heading{align-items:flex-start;flex-direction:column}.support-layout{grid-template-columns:1fr}.support-ticket-sidebar{max-height:250px;border-right:0;border-bottom:1px solid #293141}.support-ticket-list{max-height:145px}.support-conversation{min-height:440px}.support-admin-panel{grid-template-columns:1fr 1fr}.support-admin-facts{grid-template-columns:1fr 1fr}.support-chat-messages{padding:12px}.support-form-row{grid-template-columns:1fr}}
+
+
+/* Support milestone: attachments, assignment and notifications */
+.support-notification-strip{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;padding:12px 14px;margin:0 0 16px;border:1px solid var(--border,#263244);border-radius:12px;background:var(--panel,#101a29)}
+.support-notification-strip>b{display:flex;align-items:center;gap:7px;font-size:12px;white-space:nowrap}
+.support-notification-strip>button{display:grid;gap:3px;text-align:left;border:0;background:transparent;color:inherit;cursor:pointer;max-width:220px}
+.support-notification-strip>button span{font-size:12px;font-weight:650}.support-notification-strip>button small{font-size:11px;opacity:.68;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.support-notification-strip>button.read{opacity:.55}
+.support-attach-button{display:grid;place-items:center;min-width:38px;border:1px solid var(--border,#263244);border-radius:9px;cursor:pointer;color:inherit}
+.support-selected-file,.support-file-limit{display:block;margin:6px 0 0;font-size:11px;opacity:.75}
+.support-selected-file button{margin-left:8px;border:0;background:transparent;color:inherit;text-decoration:underline;cursor:pointer}
+.support-attachment-link{display:inline-flex;align-items:center;gap:7px;margin-top:7px;padding:7px 10px;border:1px solid var(--border,#263244);border-radius:8px;background:transparent;color:inherit;cursor:pointer;font-size:12px}
+.support-assignment{display:grid;gap:7px;padding:12px 0;border-bottom:1px solid var(--border,#263244);margin-bottom:12px}
+.support-assignment small{font-size:11px;opacity:.7}.support-assignment b{font-size:12px;overflow-wrap:anywhere}.support-assignment button{padding:8px 10px;border:1px solid var(--border,#263244);border-radius:8px;background:transparent;color:inherit;cursor:pointer;font-size:12px}
