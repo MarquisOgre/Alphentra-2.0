@@ -197,7 +197,7 @@ export function StrategyRuleBuilder({
         <Badge variant="outline" className="border-primary/30 text-primary"><Activity className="mr-1 size-3" />Drag & drop</Badge>
       </div>
 
-      <details className="strategy-accordion" open>
+      <details id="ea-trading-logic" className="strategy-accordion" open>
         <summary><span>01 · Indicators & trading rules</span><small>Choose indicators, define entry and exit conditions</small></summary>
         <div className="strategy-accordion-body">
       <div className="grid gap-4 xl:grid-cols-[220px_minmax(0,1fr)]">
