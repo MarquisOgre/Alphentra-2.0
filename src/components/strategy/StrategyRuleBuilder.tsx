@@ -129,7 +129,7 @@ export function StrategyRuleBuilder({
     update({ [group]: [...value[group], createCondition(indicator, period, comparison)] });
   }
 
-  function dropBlock(event: React.DragEvent<HTMLDivElement>, group: "entry" | "exit", targetIndex?: number) {
+  function dropBlock(event: DragEvent<HTMLDivElement>, group: "entry" | "exit", targetIndex?: number) {
     event.preventDefault();
     event.stopPropagation();
     setDragOver(null);
@@ -366,8 +366,8 @@ function RuleLane({
   dragOver: boolean;
   onDragEnter: () => void;
   onDragLeave: () => void;
-  onDragOver: (event: React.DragEvent<HTMLDivElement>) => void;
-  onDrop: (event: React.DragEvent<HTMLDivElement>, index?: number) => void;
+  onDragOver: (event: DragEvent<HTMLDivElement>) => void;
+  onDrop: (event: DragEvent<HTMLDivElement>, index?: number) => void;
   onOperator: (operator: "AND" | "OR") => void;
   onUpdate: (index: number, patch: Partial<StrategyCondition>) => void;
   onRemove: (index: number) => void;
