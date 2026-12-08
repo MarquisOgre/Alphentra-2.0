@@ -1,70 +1,52 @@
-import { useEffect, useState } from 'react'
-import { Plus, Save, Trash2, WandSparkles, Workflow } from 'lucide-react'
+import { useEffect, useMemo, useState } from 'react'
+import { Activity, ArrowDown, ArrowUp, BarChart3, Bot, CheckCircle2, ClipboardList, FileClock, Play, Plus, RefreshCw, Save, ShieldCheck, Trash2, Workflow, Zap } from 'lucide-react'
 import { supabase } from './lib/supabase'
+import { StrategyRuleBuilder, DEFAULT_EXECUTION_PLAN, type StrategyRuleDefinition } from './components/strategy/StrategyRuleBuilder'
+import { BacktestResults } from './components/strategy/BacktestResults'
+import { startForwardTest } from './lib/strategy/forward-test'
+import { runStrategyStressTest, type StressTestResult } from './lib/strategy/stress-test'
 
-type Condition={indicator:string;operator:string;value:string;timeframe:string}
-type Risk={risk_mode:'percent'|'fixed_lot';risk_value:number;max_positions:number;stop_loss_points:number;take_profit_points:number;use_trailing_stop:boolean}
-type Project={id:string;name:string;description:string;symbol:string;timeframe:string;strategy_type:string;entry_conditions:Condition[];exit_conditions:Condition[];risk_settings:Risk;status:string;updated_at:string}
-const emptyCondition=():Condition=>({indicator:'EMA',operator:'crosses_above',value:'EMA 50',timeframe:'chart'})
-const emptyRisk:Risk={risk_mode:'percent',risk_value:1,max_positions:1,stop_loss_points:300,take_profit_points:600,use_trailing_stop:false}
-const blank={name:'',description:'',symbol:'EURUSD',timeframe:'H1',strategy_type:'Trend Following',entry_conditions:[emptyCondition()],exit_conditions:[{indicator:'RSI',operator:'greater_than',value:'70',timeframe:'chart'}],risk_settings:emptyRisk}
-const timeframes=['M1','M5','M15','M30','H1','H4','D1','W1']
-const indicators=['EMA','SMA','RSI','MACD','Bollinger Bands','ATR','Stochastic','Price Action']
-const operators=[['crosses_above','Crosses above'],['crosses_below','Crosses below'],['greater_than','Greater than'],['less_than','Less than'],['equals','Equals']]
+type SavedStrategy={strategyId:string;versionId:string}
+type Project={id:string;name:string;description:string;status:string;created_at:string;updated_at:string;strategy_versions?:Array<{id:string;version_number:number;created_at:string;definition:Record<string,unknown>;changelog:string|null}>}
+type Timeframe='5m'|'15m'|'1h'|'4h'|'1d'
+const initialDefinition:StrategyRuleDefinition={entryOperator:'AND',entry:[],exitOperator:'AND',exit:[],stopLossPct:1,takeProfitPct:2,trailingStopPct:0,riskPerTradePct:1,positionSizing:'risk_percent',executionPlan:DEFAULT_EXECUTION_PLAN}
+type WorkflowStep='design'|'backtest'|'stress'|'forward'
 export default function EABuilder({userId}:{userId:string}){
- const [projects,setProjects]=useState<Project[]>([])
- const [draft,setDraft]=useState(blank)
- const [editing,setEditing]=useState<string|null>(null)
- const [showForm,setShowForm]=useState(false)
- const [loading,setLoading]=useState(true)
- const [saving,setSaving]=useState(false)
- const [error,setError]=useState('')
- const [message,setMessage]=useState('')
- async function load(){if(!supabase)return;setLoading(true);const {data,error}=await supabase.from('ea_builder_projects').select('*').eq('user_id',userId).order('updated_at',{ascending:false});if(error)setError(error.message);else setProjects((data??[]) as Project[]);setLoading(false)}
+ const [name,setName]=useState('');const [description,setDescription]=useState('');const [definition,setDefinition]=useState<StrategyRuleDefinition>(initialDefinition)
+ const [projects,setProjects]=useState<Project[]>([]);const [selectedId,setSelectedId]=useState<string|null>(null);const [saved,setSaved]=useState<SavedStrategy|null>(null)
+ const [step,setStep]=useState<WorkflowStep>('design');const [loading,setLoading]=useState(true);const [saving,setSaving]=useState(false);const [error,setError]=useState('');const [notice,setNotice]=useState('')
+ const [backtest,setBacktest]=useState<{id:string;result:any;marketId:string;timeframe:Timeframe;strategyId:string;versionId:string}|null>(null)
+ const [stress,setStress]=useState<StressTestResult|null>(null);const [stressRunning,setStressRunning]=useState(false)
+ const [forwardSession,setForwardSession]=useState<{id:string;marketId:string;timeframe:Timeframe}|null>(null);const [forwardRunning,setForwardRunning]=useState(false)
+ const [capital,setCapital]=useState(100000);const [bars,setBars]=useState(240)
+ async function load(){if(!supabase)return;setLoading(true);const {data,error}=await supabase.from('strategies').select('id,name,description,status,created_at,updated_at,strategy_versions(id,version_number,created_at,definition,changelog)').order('updated_at',{ascending:false}).limit(100);if(error){setError(error.message)}else{const rows=(data??[]).filter((x:any)=>x.strategy_versions?.length) as Project[];setProjects(rows)}setLoading(false)}
  useEffect(()=>{void load()},[userId])
- function patchCondition(group:'entry_conditions'|'exit_conditions',index:number,key:keyof Condition,value:string){setDraft(v=>({...v,[group]:v[group].map((c,i)=>i===index?{...c,[key]:value}:c)}))}
- function patchRisk<K extends keyof Risk>(key:K,value:Risk[K]){setDraft(v=>({...v,risk_settings:{...v.risk_settings,[key]:value}}))}
- function edit(p:Project){setEditing(p.id);setDraft({name:p.name,description:p.description,symbol:p.symbol,timeframe:p.timeframe,strategy_type:p.strategy_type,entry_conditions:p.entry_conditions??[],exit_conditions:p.exit_conditions??[],risk_settings:{...emptyRisk,...p.risk_settings}});setShowForm(true);setError('');setMessage('')}
- function reset(){setDraft(blank);setEditing(null);setShowForm(false)}
- async function save(status:'draft'|'ready_for_generation'='draft'){
-  if(!supabase)return
-  if(draft.name.trim().length<2){setError('Give your strategy a name of at least 2 characters.');return}
-  if(!draft.entry_conditions.length){setError('Add at least one entry condition.');return}
-  setSaving(true);setError('');setMessage('')
-  const values={...draft,name:draft.name.trim(),description:draft.description.trim(),status}
-  const result=editing?await supabase.from('ea_builder_projects').update(values).eq('id',editing).eq('user_id',userId):await supabase.from('ea_builder_projects').insert({...values,user_id:userId})
-  setSaving(false)
-  if(result.error){setError(result.error.message);return}
-  setMessage(status==='draft'?'Strategy saved as a draft.':'Strategy specification marked ready for generation.')
-  reset();await load()
- }
- async function remove(p:Project){if(!supabase||!window.confirm('Delete this EA Builder project? This cannot be undone.'))return;const {error}=await supabase.from('ea_builder_projects').delete().eq('id',p.id).eq('user_id',userId);if(error)setError(error.message);else{setMessage('Builder project deleted.');await load()}}
- function renderConditions(group:'entry_conditions'|'exit_conditions',label:string){const conditions=draft[group];return <div className="builder-condition-group"><div className="builder-subhead"><b>{label}</b><button type="button" onClick={()=>setDraft(v=>({...v,[group]:[...v[group],emptyCondition()]}))}><Plus size={13}/> Add condition</button></div>{conditions.map((c,i)=><div className="builder-condition" key={i}><select aria-label="Indicator" value={c.indicator} onChange={e=>patchCondition(group,i,'indicator',e.target.value)}>{indicators.map(x=><option key={x}>{x}</option>)}</select><select aria-label="Operator" value={c.operator} onChange={e=>patchCondition(group,i,'operator',e.target.value)}>{operators.map(([v,l])=><option value={v} key={v}>{l}</option>)}</select><input aria-label="Comparison value" value={c.value} onChange={e=>patchCondition(group,i,'value',e.target.value)} placeholder="Value / period"/><button type="button" className="builder-remove" aria-label="Remove condition" onClick={()=>setDraft(v=>({...v,[group]:v[group].filter((_,j)=>j!==i)}))}><Trash2 size={14}/></button></div>)}</div>}
- return <div className="ea-builder">
-  <div className="ea-toolbar"><div><h2>Visual strategy designer</h2><p>Configure entry rules, exit rules and risk controls for an MT5 Expert Advisor.</p></div><button className="ea-primary" onClick={()=>{reset();setShowForm(true)}}><Plus size={14}/> New strategy</button></div>
-  {error&&<div className="auth-error">{error}</div>}{message&&<div className="auth-notice">{message}</div>}
-  {showForm&&<div className="ea-create-form builder-form"><div className="ea-form-heading"><div><b>{editing?'Edit strategy specification':'Build a new strategy'}</b><p>This creates a saved strategy specification. MQL5 code generation, compilation and MT5 testing are separate steps.</p></div></div>
-   <div className="ea-form-grid">
-    <label>Strategy name<input required value={draft.name} onChange={e=>setDraft(v=>({...v,name:e.target.value}))} placeholder="e.g. EURUSD EMA Momentum"/></label>
-    <label>Strategy type<select value={draft.strategy_type} onChange={e=>setDraft(v=>({...v,strategy_type:e.target.value}))}>{['Trend Following','Momentum','Breakout','Mean Reversion','Scalping','Other'].map(x=><option key={x}>{x}</option>)}</select></label>
-    <label>Forex symbol<input value={draft.symbol} onChange={e=>setDraft(v=>({...v,symbol:e.target.value.toUpperCase()}))} placeholder="EURUSD"/></label>
-    <label>Chart timeframe<select value={draft.timeframe} onChange={e=>setDraft(v=>({...v,timeframe:e.target.value}))}>{timeframes.map(x=><option key={x}>{x}</option>)}</select></label>
-    <label className="ea-wide">Strategy description<textarea rows={2} value={draft.description} onChange={e=>setDraft(v=>({...v,description:e.target.value}))} placeholder="Describe how this strategy should behave."/></label>
-   </div>
-   {renderConditions('entry_conditions','Entry conditions')}
-   {renderConditions('exit_conditions','Exit conditions')}
-   <div className="builder-condition-group"><div className="builder-subhead"><b>Risk management</b></div><div className="ea-form-grid">
-    <label>Position sizing<select value={draft.risk_settings.risk_mode} onChange={e=>patchRisk('risk_mode',e.target.value as Risk['risk_mode'])}><option value="percent">Risk percentage</option><option value="fixed_lot">Fixed lot size</option></select></label>
-    <label>{draft.risk_settings.risk_mode==='percent'?'Risk per trade (%)':'Lot size'}<input type="number" min="0.01" step="0.01" value={draft.risk_settings.risk_value} onChange={e=>patchRisk('risk_value',Number(e.target.value))}/></label>
-    <label>Maximum open positions<input type="number" min="1" max="100" value={draft.risk_settings.max_positions} onChange={e=>patchRisk('max_positions',Number(e.target.value))}/></label>
-    <label>Stop loss (points)<input type="number" min="0" value={draft.risk_settings.stop_loss_points} onChange={e=>patchRisk('stop_loss_points',Number(e.target.value))}/></label>
-    <label>Take profit (points)<input type="number" min="0" value={draft.risk_settings.take_profit_points} onChange={e=>patchRisk('take_profit_points',Number(e.target.value))}/></label>
-    <label className="builder-check"><input type="checkbox" checked={draft.risk_settings.use_trailing_stop} onChange={e=>patchRisk('use_trailing_stop',e.target.checked)}/> Enable trailing stop</label>
-   </div></div>
-   <div className="review-actions"><button disabled={saving} onClick={()=>void save('draft')}><Save size={14}/> Save draft</button><button disabled={saving} onClick={()=>void save('ready_for_generation')}><WandSparkles size={14}/> Mark ready for generation</button><button className="ea-secondary" onClick={reset}>Cancel</button></div>
+ const activeProject=projects.find(p=>p.id===selectedId)
+ function newStrategy(){setSelectedId(null);setSaved(null);setName('');setDescription('');setDefinition(initialDefinition);setBacktest(null);setStress(null);setForwardSession(null);setStep('design');setError('');setNotice('')}
+ async function openStrategy(project:Project){const latest=[...(project.strategy_versions??[])].sort((a,b)=>b.version_number-a.version_number)[0];if(!latest)return;setSelectedId(project.id);setName(project.name);setDescription(project.description??'');setDefinition(latest.definition as unknown as StrategyRuleDefinition);setSaved({strategyId:project.id,versionId:latest.id});setBacktest(null);setStress(null);setForwardSession(null);setStep('design');setError('');setNotice('')}
+ function toEngineDefinition():any{return {entry:{operator:definition.entryOperator,conditions:definition.entry},exit:{operator:definition.exitOperator,conditions:definition.exit},stopLossPct:definition.stopLossPct,takeProfitPct:definition.takeProfitPct,trailingStopPct:definition.trailingStopPct,riskPerTradePct:definition.riskPerTradePct,positionSizing:definition.positionSizing,executionPlan:definition.executionPlan??DEFAULT_EXECUTION_PLAN}}
+ async function save(){if(!name.trim()||name.trim().length<2){setError('Enter a strategy name with at least two characters.');return}if(!definition.entry.length||!definition.exit.length){setError('Add at least one entry condition and one exit condition.');return}setSaving(true);setError('');setNotice('');try{const {ensurePersistedStrategy}=await import('./lib/strategy/strategy-persistence');const result=await ensurePersistedStrategy({name:name.trim(),description:description.trim(),definition:toEngineDefinition(),strategyId:selectedId??undefined});setSaved(result);setSelectedId(result.strategyId);setNotice('Strategy saved. An immutable strategy version has been recorded.');await load()}catch(e){setError(e instanceof Error?e.message:'Unable to save strategy.')}finally{setSaving(false)}}
+ function onBacktestComplete(backtestId:string,result:any,marketId:string,timeframe:Timeframe,strategyId:string,versionId:string){setBacktest({id:backtestId,result,marketId,timeframe,strategyId,versionId});setStress(null);setForwardSession(null);setNotice('Historical backtest completed and persisted.')}
+ async function runStress(){if(!backtest||!saved)return;setStressRunning(true);setError('');try{const result=await runStrategyStressTest({definition:toEngineDefinition(),marketId:backtest.marketId,timeframe:backtest.timeframe,initialCapital:capital,maxBars:bars});setStress(result);setNotice('All stress scenarios completed. Review the deltas before forward simulation.')}catch(e){setError(e instanceof Error?e.message:'Stress test failed.')}finally{setStressRunning(false)}}
+ async function beginForward(){if(!backtest)return;setForwardRunning(true);setError('');try{const r=await startForwardTest({backtestId:backtest.id,definition:toEngineDefinition()});setForwardSession(r);setNotice('Paper forward simulation session created. No live broker order was submitted.')}catch(e){setError(e instanceof Error?e.message:'Could not start forward simulation.')}finally{setForwardRunning(false)}}
+ const steps:[WorkflowStep,string,string][]=[['design','01','Strategy design'],['backtest','02','Historical backtest'],['stress','03','Stress testing'],['forward','04','Paper forward test']]
+ const canGo=(s:WorkflowStep)=>s==='design'||(s==='backtest'&&!!saved)||(s==='stress'&&!!backtest)||(s==='forward'&&!!stress)
+ return <div className="ea-builder strategy-lab">
+  <div className="ea-toolbar"><div><h2>Strategy Builder</h2><p>Build, backtest, stress-test and validate strategies through the MT5 market-data and paper-simulation workflow.</p></div><button className="ea-primary" onClick={newStrategy}><Plus size={14}/> New strategy</button></div>
+  <div className="strategy-builder-workflow">{steps.map(([id,num,label])=><button key={id} className={'strategy-workflow-step '+(step===id?'active':'')+(canGo(id)?' available':'')} onClick={()=>{if(canGo(id))setStep(id)}} disabled={!canGo(id)}><span>{num}</span><b>{label}</b><i/></button>)}</div>
+  {error&&<div className="auth-error">{error}</div>}{notice&&<div className="auth-notice">{notice}</div>}
+  {step==='design'&&<div className="strategy-builder-grid">
+   <section className="strategy-builder-editor">
+    <div className="ea-create-form"><div className="ea-form-heading"><div><b>{selectedId?'Edit strategy version':'Create strategy'}</b><p>Define objective, entry/exit logic, risk controls and execution preferences.</p></div></div>
+     <div className="ea-form-grid"><label>Strategy name<input value={name} onChange={e=>setName(e.target.value)} placeholder="e.g. Atlas Momentum"/></label><label className="ea-wide">Description<textarea rows={2} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Describe the market thesis and intended behaviour."/></label></div>
+     <StrategyRuleBuilder value={definition} onChange={setDefinition}/>
+     <div className="review-actions"><button onClick={()=>void save()} disabled={saving}><Save size={14}/>{saving?'Saving…':'Save strategy & version'}</button><button className="ea-secondary" onClick={()=>{if(saved)setStep('backtest');else setError('Save the strategy first.')}} disabled={!saved}><Play size={14}/> Continue to backtest</button></div>
+    </div>
+   </section>
+   <aside className="strategy-builder-sidebar"><div className="builder-sidebar-panel"><h3><ClipboardList size={16}/> Your saved strategies</h3>{loading?<p>Loading…</p>:projects.length===0?<p>No strategies saved yet.</p>:projects.map(p=><button key={p.id} className={'builder-saved-row '+(selectedId===p.id?'selected':'')} onClick={()=>void openStrategy(p)}><span><b>{p.name}</b><small>{(p.strategy_versions??[]).length} version(s) · {p.status}</small></span><span>Open</span></button>)}</div><div className="builder-sidebar-panel"><h3><ShieldCheck size={16}/> Research guardrails</h3><p>Historical and stress results are simulations, not performance guarantees. Forward testing is restricted to the platform paper account. Live trading is not enabled by this builder.</p></div></aside>
   </div>}
-  <div className="ea-toolbar builder-list-heading"><div><h2>Your strategy projects</h2><p>Private to your account. You can reopen and continue editing saved specifications.</p></div></div>
-  {loading?<p>Loading your strategies…</p>:projects.length===0?<div className="ea-empty"><div className="empty-icon"><Workflow/></div><b>No strategies created yet</b><p>Start with a symbol, timeframe, entry and exit rules, and risk controls.</p></div>:<div className="ea-product-grid">{projects.map(p=><article className="ea-product-card" key={p.id}><div className="ea-product-top"><span className="ea-product-icon"><Workflow/></span><span className={'ea-status '+(p.status==='ready_for_generation'?'ea-status-published':'')}>{p.status==='ready_for_generation'?'Ready for generation':p.status}</span></div><div className="ea-product-category">{p.symbol} · {p.timeframe} · {p.strategy_type}</div><h3>{p.name}</h3><p>{p.description||'No description added.'}</p><div className="ea-card-actions"><button onClick={()=>edit(p)}>Open builder</button><button onClick={()=>void remove(p)}>Delete</button></div><small className="creator-updated">Updated {new Date(p.updated_at).toLocaleString()}</small></article>)}</div>}
-  <p className="ea-footnote">A saved specification is not a compiled EA and does not execute trades. Generated MQL5 must be reviewed, compiled in MetaEditor and tested in the MT5 Strategy Tester before use.</p>
+  {step==='backtest'&&<div className="strategy-step-content"><div className="strategy-step-toolbar"><div><h2>Historical backtest</h2><p>Run the saved version against actual MT5 historical candles. Results are stored with the strategy.</p></div><button className="ea-secondary" onClick={()=>setStep('design')}>Edit rules</button></div><div className="builder-capital-row"><label>Initial capital<input type="number" min="100" value={capital} onChange={e=>setCapital(Number(e.target.value))}/></label><label>Historical bars (30–240)<input type="number" min="30" max="240" value={bars} onChange={e=>setBars(Math.max(30,Math.min(240,Number(e.target.value))))}/></label></div><BacktestResults definition={definition} strategyName={name||'Strategy Builder Draft'} strategyId={saved?.strategyId} onBacktestComplete={onBacktestComplete}/>{backtest&&<div className="builder-next-action"><CheckCircle2/><span>Backtest saved · You may now proceed to stress testing.</span><button onClick={()=>setStep('stress')}>Continue <ArrowDown size={14}/></button></div>}</div>}
+  {step==='stress'&&<div className="strategy-step-content"><div className="strategy-step-toolbar"><div><h2>Stress testing</h2><p>Apply cost, slippage, volatility and adverse-drift scenarios to the saved strategy.</p></div><button className="ea-secondary" onClick={()=>setStep('backtest')}>Back to results</button></div><div className="builder-next-action"><span>Backtest ID: {backtest?.id.slice(0,8)}… · {backtest?.result.trades.length??0} trades</span><button className="ea-primary" disabled={stressRunning||!backtest} onClick={()=>void runStress()}>{stressRunning?<><RefreshCw className="spin"/> Running scenarios…</>:<><Activity size={14}/> Run stress scenarios</>}</button></div>{stress&&<div className="stress-results"><div className="stress-result-card"><small>Baseline return</small><b>{stress.baseline.netReturnPct.toFixed(2)}%</b><span>Max drawdown {stress.baseline.maxDrawdownPct.toFixed(2)}%</span></div>{stress.scenarios.map(s=><article className="stress-result-card" key={s.id}><small>{s.name}</small><b>{s.result.netReturnPct.toFixed(2)}%</b><span>Return delta {s.deltaReturnPct>=0?'+':''}{s.deltaReturnPct.toFixed(2)}% · Drawdown delta {s.deltaDrawdownPct>=0?'+':''}{s.deltaDrawdownPct.toFixed(2)}%</span><p>{s.description}</p></article>)}</div>}{stress&&<div className="builder-next-action"><CheckCircle2/><span>Stress test completed. Proceed to a paper forward observation.</span><button onClick={()=>setStep('forward')}>Continue <ArrowDown size={14}/></button></div>}</div>}
+  {step==='forward'&&<div className="strategy-step-content"><div className="strategy-step-toolbar"><div><h2>Paper forward simulation</h2><p>Start the strategy in the platform's paper account. This is not a live MT5 execution.</p></div><button className="ea-secondary" onClick={()=>setStep('stress')}>Back to stress results</button></div><div className="builder-next-action"><ShieldCheck/><span>Live execution disabled · Paper account only · Requires a completed stress test.</span><button className="ea-primary" disabled={forwardRunning||!!forwardSession||!stress} onClick={()=>void beginForward()}>{forwardRunning?'Starting…':forwardSession?'Session created':'Start paper forward test'}</button></div>{forwardSession&&<div className="stress-result-card"><small>Forward session</small><b>{forwardSession.id}</b><span>{forwardSession.marketId} · {forwardSession.timeframe} · Active</span><p>Observations will accumulate as MT5 candles are delivered to the market-data store.</p></div>}</div>}
  </div>
 }
