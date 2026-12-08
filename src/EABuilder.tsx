@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react'
-import { Activity, ArrowLeft, ArrowRight, Check, Eye, FileCode2, Rocket, Save, ShieldCheck, SlidersHorizontal, Sparkles, Trash2, TrendingUp, Zap } from 'lucide-react'
+import { Activity, ArrowLeft, ArrowRight, Eye, FileCode2, Rocket, Save, ShieldCheck, SlidersHorizontal, Sparkles, Zap } from 'lucide-react'
 import { StrategyRuleBuilder, DEFAULT_EXECUTION_PLAN, type StrategyRuleDefinition } from './components/strategy/StrategyRuleBuilder'
 
 type Step='identity'|'logic'|'parameters'|'risk'|'preview'|'publish'
