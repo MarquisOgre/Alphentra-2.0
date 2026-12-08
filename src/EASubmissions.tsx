@@ -4,7 +4,7 @@ import { supabase } from './lib/supabase'
 import EASubmissionForm from './EASubmissionForm'
 
 type Details = Record<string,unknown>
-type Submission={id:string;name:string;version:string;category:string;developer:string;status:string;summary:string;created_at:string;submission_details:Details}
+type Submission={id:string;name:string;slug:string;version:string;category:string;developer:string;status:string;summary:string;created_at:string;updated_at:string;submission_details:Details;monthly_price:number|null;annual_price:number|null;pricing_currency:string;review_notes:string;published_at:string|null}
 const textValue=(value:unknown):string=>{
  if(value===null||value===undefined||value==='')return 'Not provided'
  if(typeof value==='boolean')return value?'Enabled':'Disabled'
@@ -21,10 +21,14 @@ export default function EASubmissions({userId}:{userId:string}){
  const [loading,setLoading]=useState(true)
  const [error,setError]=useState('')
  const [creating,setCreating]=useState(false)
+ const [editing,setEditing]=useState<Submission|null>(null)
+ const [filter,setFilter]=useState('all')
+ const [search,setSearch]=useState('')
+ const [actionBusy,setActionBusy]=useState('')
  const [selected,setSelected]=useState<Submission|null>(null)
- const load=useCallback(async()=>{if(!supabase)return;setLoading(true);setError('');const {data,error}=await supabase.from('ea_submissions').select('id,name,version,category,developer,status,summary,created_at,submission_details').order('created_at',{ascending:false});if(error)setError(error.message);else setRows((data??[]) as Submission[]);setLoading(false)},[])
+ const load=useCallback(async()=>{if(!supabase)return;setLoading(true);setError('');const {data,error}=await supabase.from('ea_submissions').select('id,name,slug,version,category,developer,status,summary,created_at,updated_at,submission_details,monthly_price,annual_price,pricing_currency,review_notes,published_at').order('created_at',{ascending:false});if(error)setError(error.message);else setRows((data??[]) as Submission[]);setLoading(false)},[])
  useEffect(()=>{void load()},[load])
- if(creating)return <div className="ea-submissions"><button className="ea-secondary" onClick={()=>setCreating(false)}>← Back to submissions</button><EASubmissionForm userId={userId} kind="official" onDone={()=>{setCreating(false);void load()}}/></div>
+ if(creating)return <div className="ea-submissions"><button className="ea-secondary" onClick={()=>{setCreating(false);setEditing(null)}}>← Back to Official EAs</button><EASubmissionForm userId={userId} kind="official" submissionId={editing?.id} onDone={()=>{setCreating(false);setEditing(null);void load()}}/></div>
  const details=selected?.submission_details??{}
  const presentation=(details.presentation??{}) as Details
  const basic=(details.basic_information??{}) as Details
@@ -36,10 +40,10 @@ export default function EASubmissions({userId}:{userId:string}){
  const files=(presentation.ea_files??details.file_names??{}) as Details
  const verification=String(testing.verification_status??testing.backtesting_report_status??'not_provided')
  return <div className="ea-submissions">
-  <div className="ea-toolbar"><div><h2>Technical EA submissions</h2><p>Technical specifications and review records for Alphentra Expert Advisors.</p></div><button className="ea-primary" onClick={()=>setCreating(true)}><Plus size={15}/> New EA submission</button></div>
+  <div className="ea-toolbar"><div><h2>Official EA management</h2><p>One record from draft and technical review through approval, pricing and publication.</p></div><button className="ea-primary" onClick={()=>{setEditing(null);setCreating(true)}}><Plus size={15}/> New Official EA</button></div>
   {error&&<div className="auth-error">{error}</div>}
-  <div className="ea-submission-actions"><span>{rows.length} submission{rows.length===1?'':'s'}</span><button className="ea-secondary" onClick={()=>void load()}><RefreshCw size={14}/> Refresh</button></div>
-  {loading?<div className="ea-empty">Loading technical submissions…</div>:rows.length===0?<div className="ea-empty"><ClipboardList/><b>No technical submissions yet</b><p>Start by providing the EA source files. Technical details, strategy, risk and compatibility will be documented here.</p><button className="ea-primary" onClick={()=>setCreating(true)}>Create first submission</button></div>:<div className="ea-submission-list">{rows.map(row=>{
+  <div className="ea-submission-actions"><span>{rows.length} official EA record{rows.length===1?'':'s'}</span><button className="ea-secondary" onClick={()=>void load()}><RefreshCw size={14}/> Refresh</button></div><div className="ea-filters"><div className="user-search"><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search name, developer or category"/></div><div className="ea-status-filters">{['all','draft','submitted','in_review','approved','published','rejected','archived'].map(status=><button key={status} className={filter===status?'active':''} onClick={()=>setFilter(status)}>{status.replace('_',' ')}</button>)}</div></div>
+  {loading?<div className="ea-empty">Loading technical submissions…</div>:rows.length===0?<div className="ea-empty"><ClipboardList/><b>No Official EAs yet</b><p>Create one record for each Alphentra EA. It will remain in this workspace through review and publication.</p><button className="ea-primary" onClick={()=>setCreating(true)}>Create first Official EA</button></div>:filteredRows.length===0?<div className="ea-empty">No records match this filter.</div>:<div className="ea-submission-list">{filteredRows.map(row=>{
    const rowDetails=row.submission_details??{}
    const rowBasic=(rowDetails.basic_information??{}) as Details
    const rowPresentation=(rowDetails.presentation??{}) as Details
@@ -51,10 +55,10 @@ export default function EASubmissions({userId}:{userId:string}){
     <h3>{row.name}</h3><p className="ea-sub-summary">{row.summary}</p>
     <div className="ea-sub-byline">Created by {row.developer||textValue(rowBasic.developer)} · v{row.version}</div>
     <div className="ea-sub-card-metrics"><div><span>VERSION</span><b>{row.version}</b></div><div><span>BACKTEST</span><b>{verificationLabel(String(performance.verification_status??performance.backtesting_report_status??'not_provided'))}</b></div></div>
-    <div className="ea-sub-card-footer"><span>{new Date(row.created_at).toLocaleDateString()}</span><button onClick={()=>setSelected(row)}><Eye size={14}/> View Strategy</button></div>
+    <div className="ea-sub-card-footer"><span>{new Date(row.created_at).toLocaleDateString()}</span><button onClick={()=>setSelected(row)}><Eye size={14}/> View Strategy</button></div><div className="ea-card-actions">{!["published","archived"].includes(row.status)&&<button onClick={()=>{setEditing(row);setCreating(true)}}>Edit record</button>}{(row.status==="draft"||row.status==="rejected")&&<button disabled={actionBusy===row.id} onClick={()=>void updateStatus(row,"submitted")}>Submit for review</button>}{row.status==="submitted"&&<button disabled={actionBusy===row.id} onClick={()=>void updateStatus(row,"in_review")}>Start review</button>}{row.status==="in_review"&&<><button disabled={actionBusy===row.id} onClick={()=>void updateStatus(row,"approved")}>Approve</button><button disabled={actionBusy===row.id} onClick={()=>void updateStatus(row,"rejected")}>Reject</button></>}{row.status==="approved"&&<button disabled={actionBusy===row.id} onClick={()=>void updateStatus(row,"published")}>Publish</button>}{row.status==="published"&&<button disabled={actionBusy===row.id} onClick={()=>void updateStatus(row,"archived")}>Archive</button>}</div>
    </article>
   })}</div>}
-  <p className="ea-footnote">Technical submissions are private to administrators. Performance metrics are shown only when supported by supplied evidence. Approval, pricing and publication remain separate steps.</p>
+  <p className="ea-footnote">Official EA specifications, evidence, files and commercial details are maintained in one record. Only published records appear in the customer catalogue. Performance is displayed only when supported by supplied evidence.</p>
   {selected&&<div className="ea-tech-overlay" role="dialog" aria-modal="true" aria-label={selected.name+' technical details'} onMouseDown={e=>{if(e.target===e.currentTarget)setSelected(null)}}>
    <div className="ea-tech-modal"><header className="ea-tech-modal-head"><div><h2>{selected.name}</h2><p>{selected.summary}</p><div className="ea-tech-badges"><span className={'ea-status ea-status-'+selected.status}>{selected.status.replace('_',' ')}</span><span>{selected.category}</span><span>Version {selected.version}</span></div></div><button aria-label="Close technical details" onClick={()=>setSelected(null)}><X size={18}/></button></header>
     <div className="ea-tech-modal-body">
