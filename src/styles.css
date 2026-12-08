@@ -730,3 +730,12 @@ footer { font-size: 9px; }
 .page-section-header-accent:before,.page-section-header-accent:after{position:absolute;content:"";border:1px solid rgba(111,210,187,.09);border-radius:50%}
 .page-section-header-accent:before{inset:17px}.page-section-header-accent:after{inset:36px}
 @media(max-width:650px){.page-section-header{min-height:100px;padding:16px;gap:12px;margin-bottom:18px}.page-section-header-mark{flex-basis:43px;width:43px;height:43px}.page-section-header-copy h1{font-size:19px}.page-section-header-accent{right:-55px}}
+
+
+/* Full-width workspace layout: keep every page section aligned to the shared header. */
+.page{width:100%;max-width:none;margin:0;padding:38px 3.2% 28px}
+.page-section-header{width:100%}
+.page>.platform-settings,.page>.profile-panel,.page>.users-panel{width:100%;max-width:none}
+.platform-settings{width:100%;max-width:none}
+.profile-panel,.users-panel{width:100%;max-width:none}
+@media(max-width:650px){.page{padding:22px 16px 24px}}
