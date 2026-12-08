@@ -888,3 +888,26 @@ footer { font-size: 9px; }
 .strategy-lab .strategy-accordion-body section .space-y-4{display:grid;gap:12px}
 .strategy-lab .strategy-accordion-body section .space-y-2{display:grid;gap:8px}
 @media(max-width:760px){.strategy-workflow-picker{grid-template-columns:1fr;gap:7px}.strategy-workflow-hint{display:none}.strategy-lab .strategy-accordion>summary{align-items:flex-start;flex-wrap:wrap}.strategy-lab .strategy-accordion>summary small{order:3;flex-basis:100%;margin:0;text-align:left}.strategy-lab .strategy-accordion-body>.grid{grid-template-columns:1fr}.strategy-lab .strategy-accordion-body{padding:10px}}
+
+
+/* EA Builder risk and execution controls: explicit layout (no Tailwind runtime). */
+.strategy-lab .strategy-accordion-body{display:grid!important;grid-template-columns:1fr!important;gap:14px!important;padding:18px!important}
+.strategy-lab .strategy-accordion-body>section{display:block!important;width:100%!important;min-width:0!important;padding:18px!important;border:1px solid #30495d!important;border-radius:12px!important;background:linear-gradient(145deg,#142437,#0d1a29)!important;color:#e5eef5!important}
+.strategy-lab .strategy-accordion-body>section>div:first-child{display:flex!important;align-items:center!important;flex-wrap:wrap!important;gap:9px!important;margin:0 0 16px!important}
+.strategy-lab .strategy-accordion-body>section>div:first-child p{margin:0!important;color:#edf6f8!important;font-size:13px!important;font-weight:750!important}
+.strategy-lab .strategy-accordion-body>section label{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;min-width:0!important;color:#b9cbd8!important;font-size:11px!important;font-weight:700!important;line-height:1.4!important}
+.strategy-lab .strategy-accordion-body>section input:not([type=checkbox]),.strategy-lab .strategy-accordion-body>section select{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;min-height:40px!important;margin:0!important;padding:9px 11px!important;border:1px solid #3a5369!important;border-radius:8px!important;background:#091624!important;color:#edf5fb!important;font:500 12px/1.4 'DM Sans',sans-serif!important;box-sizing:border-box!important}
+.strategy-lab .strategy-accordion-body>section input:focus,.strategy-lab .strategy-accordion-body>section select:focus{outline:none!important;border-color:#5bb8a8!important;box-shadow:0 0 0 3px #55b7a522!important}
+.strategy-lab .strategy-accordion-body>section>div.mt-3.grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important;margin:15px 0!important}
+.strategy-lab .strategy-accordion-body>section>div.mt-4.grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important;margin:16px 0!important}
+.strategy-lab .strategy-accordion-body>section>div.mt-3:not(.grid){display:grid!important;grid-template-columns:1fr!important;gap:8px!important;margin:15px 0!important}
+.strategy-lab .strategy-accordion-body>section>div.mt-3:not(.grid)>label{max-width:420px!important}
+.strategy-lab .strategy-accordion-body>section>div.mt-4:not(.grid){display:block!important;margin:16px 0 0!important}
+.strategy-lab .strategy-accordion-body>section>div.mt-4:not(.grid)>p{margin:0 0 10px!important;color:#b8cbd7!important;font-size:11px!important;font-weight:750!important}
+.strategy-lab .strategy-accordion-body>section>div.mt-4:not(.grid)>div{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+.strategy-lab .strategy-accordion-body>section>div.mt-4:not(.grid)>div button{min-width:44px!important;min-height:34px!important;padding:7px 11px!important;border:1px solid #3a5369!important;border-radius:7px!important;background:#14263a!important;color:#c7d7e2!important;font-size:11px!important}
+.strategy-lab .strategy-accordion-body>section>div.mt-4:not(.grid)>div button[aria-pressed=true]{border-color:#48a997!important;background:#164b46!important;color:#eafff8!important}
+.strategy-lab .strategy-accordion-body>section>p{margin:12px 0!important;color:#9db2c1!important;font-size:10px!important;line-height:1.65!important}
+.strategy-lab .strategy-accordion-body>section>div.rounded-lg{margin-top:14px!important;padding:12px!important;border:1px solid #765d36!important;border-radius:8px!important;background:#382d1b!important;color:#f3d9a5!important;font-size:10px!important;line-height:1.6!important}
+@media(max-width:900px){.strategy-lab .strategy-accordion-body>section>div.mt-3.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.strategy-lab .strategy-accordion-body>section>div.mt-4.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:560px){.strategy-lab .strategy-accordion-body{padding:10px!important}.strategy-lab .strategy-accordion-body>section{padding:13px!important}.strategy-lab .strategy-accordion-body>section>div.mt-3.grid,.strategy-lab .strategy-accordion-body>section>div.mt-4.grid{grid-template-columns:1fr!important}}
