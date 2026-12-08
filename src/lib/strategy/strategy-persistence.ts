@@ -21,13 +21,13 @@ async function getOrCreateTrader(userId: string, fallbackName: string) {
   if (trader?.id) return trader.id as string;
 
   const { data: profile, error: profileError } = await supabase
-    .from("profiles").select("display_name, username").eq("id", userId).single();
+    .from("profiles").select("display_name, email").eq("id", userId).single();
   if (profileError) throw profileError;
 
-  const baseSlug = slugify(profile.username || fallbackName);
+  const baseSlug = slugify(profile.display_name || profile.email?.split("@")[0] || fallbackName);
   const { data: created, error } = await supabase.from("traders").insert({
     profile_id: userId,
-    display_name: profile.display_name || profile.username || "ALPHENTRA Trader",
+    display_name: profile.display_name || profile.email?.split("@")[0] || "ALPHENTRA Trader",
     public_slug: `${baseSlug}-${userId.slice(0, 8)}`,
     is_public: false,
   }).select("id").single();
