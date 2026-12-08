@@ -37,16 +37,17 @@ export default function EASubmissionForm({userId,kind,onDone,submissionId}:Props
    ...existingDetails,
    form_version:3,
    presentation:{
-    strategy_overview:{approach:v.approach,direction:v.direction,entry:v.entry,exit:v.exit},
-    performance_snapshot:{verification_status:v.performanceStatus,return:v.returnValue||null,max_drawdown:v.drawdown||null,win_rate:v.winRate||null,sharpe_ratio:v.sharpe||null,notes:v.performanceNotes},
-    risk_and_markets:{markets:v.markets.split(',').map(x=>x.trim()).filter(Boolean),symbols:v.symbols,position_sizing:v.positionSizing,risk_per_trade:v.riskPerTrade,daily_loss_limit:v.dailyLoss,max_spread:v.maxSpread},
-    mt5_execution:{platform:v.platform,language:v.language,execution_method:v.execution,compatibility:v.compatibility},
-    ea_files:{mq5:mq5?.name??null,ex5:ex5?.name??null,reports:reports.map(x=>x.name),upload_status:'not_uploaded_secure_storage_pending'},
+    ...(existingDetails.presentation??{}),
+    strategy_overview:{...(existingDetails.presentation?.strategy_overview??{}),approach:v.approach,direction:v.direction,entry:v.entry,exit:v.exit},
+    performance_snapshot:{...(existingDetails.presentation?.performance_snapshot??{}),verification_status:v.performanceStatus,return:v.returnValue||null,max_drawdown:v.drawdown||null,win_rate:v.winRate||null,sharpe_ratio:v.sharpe||null,notes:v.performanceNotes},
+    risk_and_markets:{...(existingDetails.presentation?.risk_and_markets??{}),markets:v.markets.split(',').map(x=>x.trim()).filter(Boolean),symbols:v.symbols,position_sizing:v.positionSizing,risk_per_trade:v.riskPerTrade,daily_loss_limit:v.dailyLoss,max_spread:v.maxSpread},
+    mt5_execution:{...(existingDetails.presentation?.mt5_execution??{}),platform:v.platform,language:v.language,execution_method:v.execution,compatibility:v.compatibility},
+    ea_files:{...(existingDetails.presentation?.ea_files??{}),mq5:mq5?.name??existingDetails.presentation?.ea_files?.mq5??existingDetails.file_names?.mq5??null,ex5:ex5?.name??existingDetails.presentation?.ea_files?.ex5??existingDetails.file_names?.ex5??null,reports:reports.length?reports.map(x=>x.name):existingDetails.presentation?.ea_files?.reports??existingDetails.file_names?.reports??[],upload_status:existingDetails.presentation?.ea_files?.upload_status??'not_uploaded_secure_storage_pending'},
     technical_review:{...(existingDetails.presentation?.technical_review??{}),notes:v.reviewNotes}
    },
-   file_names:{mq5:mq5?.name??null,ex5:ex5?.name??null,reports:reports.map(x=>x.name)},
-   file_upload_status:'not_uploaded_secure_storage_pending',
-   pricing:'not_part_of_technical_submission'
+   file_names:{mq5:mq5?.name??existingDetails.file_names?.mq5??null,ex5:ex5?.name??existingDetails.file_names?.ex5??null,reports:reports.length?reports.map(x=>x.name):existingDetails.file_names?.reports??[]},
+   file_upload_status:existingDetails.file_upload_status??'not_uploaded_secure_storage_pending',
+   pricing:'stored_on_official_ea_record'
   }
   const values={name:v.name.trim(),slug,summary:v.summary.trim(),description:v.description.trim(),strategy_type:v.category,version:v.version.trim(),submission_details:details,status:'draft'}
   const result=kind==='official'
