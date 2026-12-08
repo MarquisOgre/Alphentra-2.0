@@ -1,17 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { AlertCircle, BarChart3, Loader2, RefreshCw } from "lucide-react";
-import { GlassCard } from "@/components/common/GlassCard";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { loadMarketBoard } from "@/lib/marketData";
-import { runAndPersistHistoricalStrategyBacktest } from "@/lib/strategy/historical-backtest-v2";
-import type { StrategyDefinition } from "@/lib/strategy/condition-engine";
-import { DEFAULT_EXECUTION_PLAN, type StrategyRuleDefinition } from "@/components/strategy/StrategyRuleBuilder";
-import type { BacktestResult } from "@/lib/strategy/backtest-engine-v2";
-import type { Market } from "@/data/types";
+import { loadMarketBoard } from "../../lib/marketData";
+import { runAndPersistHistoricalStrategyBacktest } from "../../lib/strategy/historical-backtest-v2";
+import type { StrategyDefinition } from "../../lib/strategy/condition-engine";
+import { DEFAULT_EXECUTION_PLAN, type StrategyRuleDefinition } from "./StrategyRuleBuilder";
+import type { BacktestResult } from "../../lib/strategy/backtest-engine-v2";
+import type { Market } from "../../types";
 
 const TIMEFRAMES = ["5m", "15m", "1h", "4h", "1d"] as const;
-type Timeframe = typeof TIMEFRAMES[number];
+const GlassCard = ({ children, className = "" }: { children: ReactNode; className?: string }) => <section className={`rounded-xl border border-slate-700 bg-slate-900/40 ${className}`}>{children}</section>;\nconst Badge = ({ children, className = "" }: { children: ReactNode; variant?: string; className?: string }) => <span className={`inline-flex rounded-md border border-slate-600 px-2 py-1 text-[10px] ${className}`}>{children}</span>;\nconst Button = ({ children, className = "", ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) => <button className={`inline-flex items-center gap-2 rounded-lg border border-slate-600 px-3 py-2 text-xs ${className}`} {...props}>{children}</button>;\n\ntype Timeframe = typeof TIMEFRAMES[number];
 
 export function BacktestResults({ definition, strategyName = "Strategy Builder Draft", strategyId, onBacktestComplete }: { definition: StrategyRuleDefinition; strategyName?: string; strategyId?: string; onBacktestComplete?: (backtestId: string, result: BacktestResult, marketId: string, timeframe: Timeframe, strategyId: string, versionId: string) => void }) {
   const engineDefinition: StrategyDefinition = {
