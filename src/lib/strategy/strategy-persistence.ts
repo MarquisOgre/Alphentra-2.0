@@ -1,5 +1,5 @@
-import { supabase } from "@/lib/supabase";
-import type { Strategy } from "@/data/types";
+import { supabase } from "../supabase";
+type Strategy = any;
 
 export type PersistedStrategy = { strategyId: string; versionId: string };
 
