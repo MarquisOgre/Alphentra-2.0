@@ -468,3 +468,15 @@ footer { font-size: 9px; }
 .workspace .content> .page>footer.workspace-footer{justify-content:center;text-align:center}
 .workspace .content> .page>footer.workspace-footer>span{color:#91a3b8;letter-spacing:.2px}
 .workspace .content> .page>footer.workspace-footer strong{color:#edf3fa;font-weight:700}
+
+
+/* Unified Official EA management */
+.ea-status-filters{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ea-status-filters button{border:1px solid #293e53;border-radius:20px;background:#0d1927;color:#91a4b9;padding:7px 11px;font-size:9px;text-transform:capitalize}
+.ea-status-filters button:hover,.ea-status-filters button.active{border-color:#2d8b80;background:#123438;color:#7ce0d2}
+.ea-review-notes{width:100%;margin-top:10px;padding:10px 11px;resize:vertical;border:1px solid #293e53;border-radius:7px;background:#091522;color:#dce7f1;font:inherit;font-size:10px}
+.ea-review-notes:focus{outline:1px solid #20cbb7;border-color:#20cbb7}
+.ea-card-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px;padding-top:10px;border-top:1px solid #20344a}
+.ea-card-actions button{border:1px solid #315166;border-radius:7px;background:#122b3a;color:#bfe8e1;padding:8px 11px;font-size:9px}
+.ea-card-actions button:hover{border-color:#20cbb7;background:#14383a;color:#fff}
+.ea-card-actions button:disabled{opacity:.55;cursor:wait}
