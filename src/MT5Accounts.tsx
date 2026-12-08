@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Activity, AlertCircle, ArrowUpRight, Monitor, RefreshCw, ShieldCheck, Wifi, WifiOff } from 'lucide-react'
+import { AlertCircle, ArrowUpRight, Monitor, RefreshCw, ShieldCheck, Wifi, WifiOff } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 type Terminal={id:string;bridge_id:string;terminal_name:string;broker_server:string|null;account_login_masked:string|null;account_currency:string|null;account_company:string|null;terminal_build:string|null;connection_status:'unknown'|'connected'|'disconnected';last_seen_at:string|null;discovered_at:string}
