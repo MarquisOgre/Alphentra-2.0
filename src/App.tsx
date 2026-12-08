@@ -16,7 +16,8 @@ import EASubmissionForm from './EASubmissionForm'
 import MyProfile from './MyProfile'
 import SupportCentre from './SupportCentre'
 import SubscriptionCentre from './SubscriptionCentre'
-import WalletCentre from './WalletCentre'\nimport PlatformSettings from './PlatformSettings'
+import WalletCentre from './WalletCentre'
+import PlatformSettings from './PlatformSettings'
 
 type EthereumProvider={request:(args:{method:string;params?:unknown[]})=>Promise<unknown>;on?:(event:string,listener:(...args:unknown[])=>void)=>void;removeListener?:(event:string,listener:(...args:unknown[])=>void)=>void;isMetaMask?:boolean}
 declare global { interface Window { ethereum?: EthereumProvider } }
