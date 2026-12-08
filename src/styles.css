@@ -1392,3 +1392,57 @@ body{min-width:320px}
   padding:13px 14px!important;
  }
 }
+
+
+
+/* Header / top navigation — strict Ocean Blue override */
+.workspace>.content>.topbar,
+.workspace .content .topbar{
+ background:linear-gradient(100deg,#001a33 0%,#002744 58%,#001d36 100%)!important;
+ border-bottom:1px solid #087da0!important;
+ color:#edf9ff!important;
+ box-shadow:0 4px 18px #00101f55!important;
+}
+.workspace .content .topbar .header-area-tabs button{
+ background:transparent!important;
+ border:1px solid transparent!important;
+ color:#9fc2d8!important;
+ box-shadow:none!important;
+}
+.workspace .content .topbar .header-area-tabs button:hover{
+ background:#063657!important;
+ border-color:#087da0!important;
+ color:#eafcff!important;
+}
+.workspace .content .topbar .header-area-tabs button.selected{
+ background:linear-gradient(120deg,#007da5,#00a9c9)!important;
+ border:1px solid #40eaff!important;
+ color:#f2fdff!important;
+ box-shadow:0 0 16px #00cdeb55!important;
+}
+.workspace .content .topbar .topbar-wallet button,
+.workspace .content .topbar .topbar-actions button,
+.workspace .content .topbar .account-trigger,
+.workspace .content .topbar .wallet-connect,
+.workspace .content .topbar .wallet-connected-trigger{
+ background:linear-gradient(145deg,#062e4b,#05233e)!important;
+ border:1px solid #176184!important;
+ color:#dff8ff!important;
+ box-shadow:none!important;
+}
+.workspace .content .topbar .topbar-wallet button:hover,
+.workspace .content .topbar .topbar-actions button:hover,
+.workspace .content .topbar .account-trigger:hover,
+.workspace .content .topbar .wallet-connect:hover,
+.workspace .content .topbar .wallet-connected-trigger:hover{
+ background:linear-gradient(120deg,#075071,#064064)!important;
+ border-color:#00cfe9!important;
+ color:#fff!important;
+}
+.workspace .content .topbar svg{color:#40eaff}
+.workspace .content .topbar .wallet-error,
+.workspace .content .topbar .account-dropdown{
+ background:#062947!important;
+ border-color:#075b80!important;
+ color:#edf9ff!important;
+}
