@@ -1338,3 +1338,232 @@ button.danger,button.destructive,.danger button,.delete-button{
  .sidebar{background:linear-gradient(180deg,#061c31,#041426);border-color:#08749a}
  .topbar{background:#041a2d;border-color:#08749a}
 }
+
+
+
+/* =========================================================
+   ALPHENTRA 2.0 — OFFICIAL OCEAN BLUE GLOBAL THEME
+   Replaces all previous gold, teal/green and purple accents.
+   Palette follows the approved cyan/turquoise workspace UI.
+   ========================================================= */
+:root{
+  color-scheme:dark;
+  --bg:#031323;
+  --bg-deep:#020e1c;
+  --panel:#06213a;
+  --panel-raised:#082b49;
+  --panel-soft:#0b3555;
+  --line:#075a7c;
+  --line-soft:#164967;
+  --muted:#9bb9cd;
+  --text:#effaff;
+  --accent:#00d9f5;
+  --accent-2:#00cbbb;
+  --cyan:#00d9f5;
+  --turquoise:#00cbbb;
+  --blue:#078fe8;
+  --success:#13dc91;
+  --warning:#ffc45c;
+  --danger:#ff6476;
+}
+html,body,#root{background:#020e1c!important;color:#effaff!important}
+body{
+ background:
+  radial-gradient(ellipse at 78% -12%,#006b9b44,transparent 40%),
+  radial-gradient(ellipse at 0% 55%,#004a7030,transparent 38%),
+  linear-gradient(145deg,#020e1c,#041b30 55%,#031426)!important;
+ color:#effaff!important;
+}
+h1,h2,h3,h4,h5,strong,b{color:inherit}
+p,.muted,.text-muted,.subtitle{color:#9bb9cd}
+a{color:#35dff5}
+::selection{background:#00d9f566;color:#fff}
+
+/* App chrome, sidebar, workspace switcher and top navigation */
+.sidebar{
+ background:linear-gradient(180deg,#061d33 0%,#04182b 72%,#031323 100%)!important;
+ border-right:1px solid #087da0!important;
+ box-shadow:8px 0 34px #0005!important;
+}
+.brand{border-bottom:1px solid #0a4b6b!important}
+.brand-logo{filter:drop-shadow(0 0 12px #00d9f555)!important}
+.area-tabs{background:#031629!important;border:1px solid #15506c!important}
+.area-tabs button{color:#9bb9cd!important}
+.area-tabs .selected{
+ background:linear-gradient(110deg,#075778,#087f99)!important;
+ color:#d9fbff!important;box-shadow:0 0 16px #00d9f544!important;
+}
+.sidebar nav button{color:#a9c6d8!important;border-color:transparent!important}
+.sidebar nav button:hover,.sidebar nav .nav-active{
+ background:linear-gradient(100deg,#075579,#063653)!important;
+ color:#70f0ff!important;border-color:#00c9e9!important;
+ box-shadow:inset 0 0 0 1px #00d9f522,0 0 16px #00bde52a!important;
+}
+.signout{background:#061c30!important;border-color:#155675!important;color:#a9c6d8!important}
+.signout:hover{border-color:#00d9f5!important;color:#e9fcff!important}
+.content{background:transparent!important}
+.topbar{
+ background:linear-gradient(100deg,#041a2eF5,#06243df5)!important;
+ border-bottom:1px solid #087da0!important;color:#effaff!important;
+ box-shadow:0 5px 24px #0004!important;
+}
+.page{color:#effaff!important}
+
+/* Shared panels, cards, widgets, banners and placeholders */
+.card,.profile-panel,.users-panel,.overview-panel,.overview-stat,
+.ea-create-form,.builder-sidebar-panel,.strategy-builder-editor,
+.support-panel,.settings-panel,.wallet-panel,.subscription-panel,
+.marketplace-card,.modal-card,.modal-content,.table-panel,
+.testing-panel,.report-panel,.creator-panel,.ea-redesign-main,
+.ea-redesign-steps,.ea-redesign-preview-card,.ea-redesign-saved,
+.panel,.panel-card,.stat-card,.metric-card,.settings-card{
+ background:linear-gradient(150deg,#0a2b49 0%,#07223b 70%,#061b30 100%)!important;
+ border-color:#155675!important;
+ box-shadow:0 10px 28px #0003,inset 0 1px #70edff0a!important;
+}
+.card:hover,.overview-stat:hover,.marketplace-card:hover{
+ border-color:#00cfe9!important;box-shadow:0 8px 26px #00bde52b!important;
+}
+.banner,.bridge-banner,.page-banner,.hero-banner{
+ border-color:#087da0!important;
+ background:linear-gradient(105deg,#073e5d,#082d4b 62%,#06415b)!important;
+}
+.banner>svg,.bridge-symbol,.stat-icon,.empty-icon,.connection-empty>svg,
+.performance-empty>svg{color:#21e5f5!important}
+.bridge-symbol,.empty-icon{background:#073c59!important;border:1px solid #087da0!important}
+.bridge-banner>button,.panel-heading>button{
+ border-color:#078eae!important;color:#75f0fa!important;background:#062d48!important;
+}
+.bridge-banner>button:hover,.panel-heading>button:hover{
+ background:#075a7a!important;border-color:#00d9f5!important;color:white!important;
+}
+.overview-stat strong{color:#f1fbff!important}
+.overview-stat small{color:#91b6cc!important}
+.empty-state>button{background:#07516e!important;border-color:#0789a8!important;color:#b6f8ff!important}
+.placeholder{border-color:#176184!important;background:linear-gradient(145deg,#092944,#061b30)!important}
+.placeholder svg{color:#22def2!important}
+
+/* All primary actions use cyan/turquoise. No gold buttons remain. */
+button.primary,button[type=submit]:not(.danger):not(.destructive),
+.ea-primary,.auth-submit,.ea-publish-card>button,
+button.btn-primary,.button-primary{
+ background:linear-gradient(120deg,#12e0ed,#078fce)!important;
+ border:1px solid #23e8f5!important;color:#021724!important;
+ box-shadow:0 0 18px #00c8ed35!important;font-weight:800!important;
+}
+button.primary:hover,button[type=submit]:not(.danger):not(.destructive):hover,
+.ea-primary:hover,.auth-submit:hover,.ea-publish-card>button:hover,
+button.btn-primary:hover,.button-primary:hover{
+ background:linear-gradient(120deg,#55f1fa,#08a9e2)!important;
+ box-shadow:0 0 23px #00d9f566!important;
+}
+button.secondary,.btn-secondary,.ea-redesign-footer button,
+.ea-redesign-footer .ea-btn-outline,.ea-redesign-footer .ea-btn-muted{
+ background:linear-gradient(145deg,#0b3555,#08243e)!important;
+ border:1px solid #176487!important;color:#def8ff!important;
+}
+button.secondary:hover,.btn-secondary:hover,.ea-redesign-footer button:hover{
+ border-color:#00d9f5!important;background:#0a4160!important;
+}
+button.danger,button.destructive,.danger button,.delete-button{
+ background:#481e2b!important;border-color:#a3455a!important;color:#ffc5ce!important;
+}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:2px solid #21e5f5!important;outline-offset:2px!important;
+}
+
+/* Forms, dropdowns, checkboxes and search fields */
+input,select,textarea{accent-color:#00d9f5}
+input:not([type=checkbox]):not([type=radio]),select,textarea{
+ background-color:#041a2e!important;border-color:#205774!important;color:#effaff!important;
+}
+input::placeholder,textarea::placeholder{color:#7397ad!important}
+input:focus,select:focus,textarea:focus{
+ border-color:#00cfe9!important;box-shadow:0 0 0 3px #00cfe91f!important;outline:none!important;
+}
+input[type=checkbox],input[type=radio]{accent-color:#00d9f5!important}
+.auth-shell{
+ background:radial-gradient(ellipse at 50% 0%,#07547b 0%,#041b31 48%,#020e1c 100%)!important;
+}
+.auth-card{background:linear-gradient(150deg,#0b2b48,#061b30)!important;border-color:#126b8d!important;box-shadow:0 24px 80px #0009,0 0 30px #00bde522!important}
+.auth-form label,.profile-form label{color:#c0d9e8!important}
+.auth-text-button,.auth-switch button{color:#48e8f7!important}
+
+/* Tables, list rows and data-dense screens */
+table{color:#e9f8ff!important}
+th{color:#75e5f2!important;border-color:#174d6b!important}
+td{color:#c8e0ed!important;border-color:#123d59!important}
+tr:hover td{background:#0b3854!important}
+.table-wrap{border-color:#164e6c!important}
+.empty-table{color:#9bb9cd!important}
+.user-search{border-color:#205774!important;color:#83c6dd!important}
+.user-search input{background:transparent!important;border:0!important}
+
+/* Badges and semantic status colours */
+.badge,.tag,.chip{
+ border-color:#087fa2!important;background:#073650!important;color:#8cefff!important;
+}
+.status-pill,.status-online,.status-success,.success-text{color:#21e6a1!important}
+.status-warning,.warning-text{color:#ffc45c!important}
+.status-error,.error-text,.danger-text{color:#ff7181!important}
+.auth-error,.ea-redesign-alert.error{background:#3b1c2b!important;border-color:#a3455a!important;color:#ffc0ca!important}
+.auth-notice,.ea-redesign-alert.success{background:#073b3b!important;border-color:#078c82!important;color:#a4f8e8!important}
+
+/* Dialogs, menus, dropdown surfaces and notifications */
+[role=dialog],.modal,.dropdown-menu,.popover,.menu-panel,.notification-panel{
+ background:#08243e!important;border-color:#176080!important;color:#eaf9ff!important;
+}
+hr{border-color:#16445f!important}
+.separator,.divider{background:#16445f!important;border-color:#16445f!important}
+
+/* EA Builder: fully migrate its remaining gold/yellow styling to Ocean Blue */
+.ea-redesign-hero{
+ border-color:#087e9f!important;
+ background:radial-gradient(ellipse at 86% 10%,#00c9ed2b,transparent 38%),linear-gradient(110deg,#061c31,#05243d 64%,#06334d)!important;
+}
+.ea-redesign-hero:after{border-color:#00d9f5!important;opacity:.38}
+.ea-redesign-mark,.ea-preview-symbol{
+ border-color:#05cde9!important;background:linear-gradient(145deg,#064260,#06182b)!important;
+ color:#32e7f5!important;box-shadow:0 0 20px #00cfff2c!important;
+}
+.ea-redesign-title>span,.ea-redesign-flow,.ea-redesign-step-label,
+.ea-redesign-promo,.ea-preview-rule>b,.ea-preview-card-title,
+.ea-redesign-saved h3,.ea-number-card b{color:#54e7f5!important}
+.ea-redesign-promo{border-color:#087b9c!important;background:linear-gradient(120deg,#073c58,#082039)!important}
+.ea-redesign-promo small{color:#a3c8da!important}
+.ea-redesign-steps>button.active{
+ border-color:#00c9ef!important;background:linear-gradient(110deg,#075d8b,#073657)!important;
+ box-shadow:0 0 18px #078de855,inset 0 0 0 1px #57eaff44!important;
+}
+.ea-redesign-steps>button.active>b{border-color:#28dff4!important;background:#07557a!important;color:white!important}
+.ea-panel-heading>span{border-color:#08cce8!important;background:#063d5b!important;color:#37e5f5!important}
+.ea-redesign-chips button.selected{
+ border-color:#05d4ed!important;background:linear-gradient(120deg,#075777,#07304a)!important;
+ color:#b7faff!important;box-shadow:0 0 12px #00d4ed24!important;
+}
+.ea-redesign-info{border-color:#087da1!important;background:#062d48!important;color:#a9efff!important}
+.ea-preview-version{background:#07518a!important;color:#bdeaff!important}
+.ea-preview-chart,.ea-mini-chart{border-color:#15516e!important;background-color:#04172a!important}
+.ea-publish-card{border-color:#087e9f!important;background:radial-gradient(circle at 50% 0,#00bde522,transparent 55%),#0a2943!important;color:#55e9f6!important}
+.ea-publish-card>div b{color:#55e9f6!important}
+.ea-preview-card-title span{background:#063b38!important;color:#65efbd!important}
+.ea-preview-tags span:first-child{border-color:#087eaa!important;background:#073b5c!important;color:#9deeff!important}
+.ea-preview-tabs>b{background:linear-gradient(120deg,#075c7e,#073b5c)!important;color:#b8f7ff!important}
+.ea-saved-status{color:#65e8f4!important}
+.ea-saved-status span{background:#0bd8e9!important}
+.ea-redesign-footer{border-color:#17607d!important;background:#041a2bed!important}
+.ea-redesign-footer .ea-btn-gold{
+ border-color:#08d7ed!important;background:linear-gradient(120deg,#18e3ed,#078acb)!important;
+ color:#021522!important;box-shadow:0 0 16px #00c9ec35!important;
+}
+
+/* Scrollbars and responsive app chrome */
+*{scrollbar-color:#126b8d #041526;scrollbar-width:thin}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{background:#041526}
+*::-webkit-scrollbar-thumb{background:#126b8d;border:2px solid #041526;border-radius:8px}
+*::-webkit-scrollbar-thumb:hover{background:#00bcd9}
+@media(max-width:650px){
+ .sidebar{background:linear-gradient(180deg,#061d33,#041426)!important;border-color:#087da0!important}
+ .topbar{background:#041a2d!important;border-color:#087da0!important}
+}
