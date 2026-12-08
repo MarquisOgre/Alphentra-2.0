@@ -9,7 +9,7 @@ type Subscription = {
 }
 type Order = {
   id:string; user_id:string; ea_id:string; plan_interval:'monthly'|'annual'; amount:number
-  pricing_currency:string; payment_asset:'BNB'|'USDT'; status:string; transaction_hash:string|null
+  pricing_currency:string; payment_asset:'ALPH'|'USDT'; status:string; transaction_hash:string|null
   created_at:string; expires_at:string
 }
 
