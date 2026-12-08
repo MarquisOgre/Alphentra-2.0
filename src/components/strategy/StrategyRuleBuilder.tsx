@@ -3,7 +3,7 @@ import { Activity, ArrowDown, ArrowUp, GripVertical, Plus, Search, ShieldCheck, 
 
 const GlassCard = ({ children, className = "", ...props }: { children: ReactNode; className?: string; [key: string]: unknown }) => <section className={`rounded-xl border border-slate-700 bg-slate-900/40 ${className}`} {...props as any}>{children}</section>;
 const Badge = ({ children, className = "" }: { children: ReactNode; variant?: string; className?: string }) => <span className={`inline-flex rounded-md border border-slate-600 px-2 py-1 text-[10px] ${className}`}>{children}</span>;
-const Button = ({ children, className = "", ...props }: ButtonHTMLAttributes<HTMLButtonElement>) => <button className={`inline-flex items-center gap-2 rounded-lg border border-slate-600 px-3 py-2 text-xs ${className}`} {...props}>{children}</button>;
+const Button = ({ children, className = "", variant: _variant, size: _size, ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: string; size?: string }) => <button className={`inline-flex items-center gap-2 rounded-lg border border-slate-600 px-3 py-2 text-xs ${className}`} {...props}>{children}</button>;
 
 export type StrategyCondition = {
   indicator: string;
