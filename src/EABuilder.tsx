@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState } from 'react'
-import { Activity, ArrowDown, ArrowUp, BarChart3, Bot, CheckCircle2, ClipboardList, FileClock, Play, Plus, RefreshCw, Save, ShieldCheck, Trash2, Workflow, Zap } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Activity, ArrowDown, CheckCircle2, ClipboardList, Play, Plus, RefreshCw, Save, ShieldCheck } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import { StrategyRuleBuilder, DEFAULT_EXECUTION_PLAN, type StrategyRuleDefinition } from './components/strategy/StrategyRuleBuilder'
 import { BacktestResults } from './components/strategy/BacktestResults'
@@ -21,7 +21,6 @@ export default function EABuilder({userId}:{userId:string}){
  const [capital,setCapital]=useState(100000);const [bars,setBars]=useState(240)
  async function load(){if(!supabase)return;setLoading(true);const {data,error}=await supabase.from('strategies').select('id,name,description,status,created_at,updated_at,strategy_versions(id,version_number,created_at,definition,changelog)').order('updated_at',{ascending:false}).limit(100);if(error){setError(error.message)}else{const rows=(data??[]).filter((x:any)=>x.strategy_versions?.length) as Project[];setProjects(rows)}setLoading(false)}
  useEffect(()=>{void load()},[userId])
- const activeProject=projects.find(p=>p.id===selectedId)
  function newStrategy(){setSelectedId(null);setSaved(null);setName('');setDescription('');setDefinition(initialDefinition);setBacktest(null);setStress(null);setForwardSession(null);setStep('design');setError('');setNotice('')}
  async function openStrategy(project:Project){const latest=[...(project.strategy_versions??[])].sort((a,b)=>b.version_number-a.version_number)[0];if(!latest)return;setSelectedId(project.id);setName(project.name);setDescription(project.description??'');setDefinition(latest.definition as unknown as StrategyRuleDefinition);setSaved({strategyId:project.id,versionId:latest.id});setBacktest(null);setStress(null);setForwardSession(null);setStep('design');setError('');setNotice('')}
  function toEngineDefinition():any{return {entry:{operator:definition.entryOperator,conditions:definition.entry},exit:{operator:definition.exitOperator,conditions:definition.exit},stopLossPct:definition.stopLossPct,takeProfitPct:definition.takeProfitPct,trailingStopPct:definition.trailingStopPct,riskPerTradePct:definition.riskPerTradePct,positionSizing:definition.positionSizing,executionPlan:definition.executionPlan??DEFAULT_EXECUTION_PLAN}}
