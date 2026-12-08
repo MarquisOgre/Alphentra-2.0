@@ -1102,3 +1102,239 @@ footer { font-size: 9px; }
 @media(max-width:1350px){.ea-redesign-layout{grid-template-columns:205px minmax(0,1fr)}.ea-redesign-preview{position:static;grid-column:2}}
 @media(max-width:900px){.ea-redesign-layout{grid-template-columns:1fr}.ea-redesign-steps{position:static;grid-template-columns:repeat(2,minmax(0,1fr))}.ea-redesign-step-label,.ea-redesign-promo{grid-column:1/-1}.ea-redesign-preview{grid-column:1}.ea-redesign-flow{display:none}}
 @media(max-width:600px){.ea-redesign{padding:10px}.ea-redesign-hero{padding:14px;gap:12px}.ea-redesign-mark{width:48px;height:48px}.ea-redesign-title h1{font-size:18px}.ea-redesign-steps{grid-template-columns:1fr}.ea-redesign-step-label,.ea-redesign-promo{grid-column:1}.ea-redesign-form{grid-template-columns:1fr}.ea-redesign-form label.wide,.ea-redesign-form fieldset.wide{grid-column:auto}.ea-risk-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ea-param-row{grid-template-columns:34px minmax(0,1fr)}.ea-param-row label{grid-column:2}.ea-preview-rules{grid-template-columns:1fr}.ea-redesign-footer{position:static;align-items:stretch;flex-direction:column}.ea-redesign-footer>div{display:grid;grid-template-columns:1fr 1fr}.ea-redesign-footer button{width:100%}}
+
+
+
+/* =========================================================
+   ALPHENTRA 2.0 — OCEAN BLUE DESIGN SYSTEM
+   Shared application theme: midnight navy, electric cyan,
+   turquoise highlights and restrained glow.
+   ========================================================= */
+:root{
+ --bg:#041323;
+ --bg-deep:#020d1b;
+ --panel:#08213a;
+ --panel-raised:#0b2945;
+ --panel-soft:#0d3150;
+ --line:#075b7d;
+ --line-soft:#16415e;
+ --muted:#9bb8cc;
+ --text:#edf8ff;
+ --cyan:#00d8f5;
+ --cyan-bright:#16e7ff;
+ --turquoise:#00cbbd;
+ --blue:#078de8;
+ --success:#12d98a;
+ --warning:#f5bd4f;
+ --danger:#ff5e6c;
+ --accent:var(--cyan);
+ --accent-2:var(--turquoise);
+ color-scheme:dark;
+}
+html,body,#root{min-height:100%;background:var(--bg-deep);color:var(--text)}
+body{
+ background:
+  radial-gradient(ellipse at 76% -12%,#07517a44,transparent 38%),
+  radial-gradient(ellipse at 4% 45%,#003b6030,transparent 36%),
+  linear-gradient(145deg,#020d1b,#04182b 58%,#031222);
+ color:var(--text);
+}
+button,input,select,textarea{font-family:'DM Sans',sans-serif}
+button{transition:background-color .16s,border-color .16s,color .16s,box-shadow .16s,transform .16s}
+a{color:#48dfff}
+::selection{background:#00cce866;color:#fff}
+
+/* Shared workspace shell and navigation */
+.workspace{background:transparent}
+.sidebar{
+ background:linear-gradient(180deg,#061c31f5,#041426f7 70%,#03111f);
+ border-right:1px solid #08749a88;
+ box-shadow:8px 0 32px #00101e55;
+}
+.brand{border-bottom:1px solid #0b4563}
+.brand-logo{filter:drop-shadow(0 0 10px #00cfff55)}
+.area-tabs{background:#031426;border:1px solid #12415d}
+.area-tabs button{color:#8baec4}
+.area-tabs .selected{background:linear-gradient(110deg,#075b83,#087d91);color:#e8fcff;box-shadow:0 0 15px #00cfff35}
+.sidebar nav button{color:#a9c3d5;border-color:transparent}
+.sidebar nav button:hover,.sidebar nav .nav-active{
+ background:linear-gradient(100deg,#07537a,#07324f);
+ color:#5cecff;border-color:#078bb2;
+ box-shadow:inset 0 0 0 1px #00d7f522,0 0 14px #00bde51c;
+}
+.signout{border-color:#15506b;color:#a9c5d8;background:#061a2b}
+.signout:hover{border-color:#00cce8;color:#e9fcff;background:#08304a}
+.content{background:transparent}
+.topbar{
+ background:linear-gradient(100deg,#04182bF2,#06233bf2);
+ border-bottom:1px solid #08769a;
+ box-shadow:0 5px 22px #00101e55;
+ color:#edf8ff;
+}
+.page{color:var(--text)}
+h1,h2,h3,h4{color:#f1f9ff}
+p{color:var(--muted)}
+.eyebrow,.nav-caption{color:#39d9ef}
+
+/* Shared surfaces: cards, panels, tables and empty states */
+.card,.profile-panel,.users-panel,.overview-panel,.overview-stat,
+.ea-create-form,.builder-sidebar-panel,.strategy-builder-editor,
+.support-panel,.settings-panel,.wallet-panel,.subscription-panel,
+.marketplace-card,.modal-card,.modal-content,.table-panel,
+.testing-panel,.report-panel,.creator-panel,.ea-redesign-main,
+.ea-redesign-steps,.ea-redesign-preview-card,.ea-redesign-saved{
+ background:linear-gradient(150deg,#0b2944 0%,#071d33 72%,#06192c 100%);
+ border-color:#155273;
+ box-shadow:0 10px 28px #00101e38,inset 0 1px #55dfff0a;
+}
+.card:hover,.overview-stat:hover,.marketplace-card:hover{
+ border-color:#00c9ec;
+ box-shadow:0 8px 26px #00bde526;
+}
+.banner,.bridge-banner{
+ border-color:#087b9c;
+ background:linear-gradient(105deg,#073c5c,#082b49 62%,#06334b);
+ box-shadow:inset 0 1px #64eaff20;
+}
+.banner>svg,.bridge-symbol,.stat-icon,.empty-icon,.connection-empty>svg,
+.performance-empty>svg{color:#19dff4}
+.bridge-symbol,.empty-icon{background:#073b57;border:1px solid #087da1}
+.bridge-banner>button,.panel-heading>button{
+ border-color:#0788a9;color:#61e8f5;background:#062b43;
+}
+.bridge-banner>button:hover,.panel-heading>button:hover{
+ background:#075276;border-color:#00d9f4;color:white;
+}
+.overview-stat strong{color:#f3fbff}
+.overview-stat{background:linear-gradient(145deg,#0b2b48,#071c31)}
+.overview-stat small{color:#8eb4cc}
+.overview-grid{gap:14px}
+.empty-state>button{background:#064b68;border-color:#0785a4;color:#a3f6ff}
+.connection-footer{border-color:#16415d;color:#9bb8cc}
+.connection-footer b{color:#ffd078}
+.status-offline{color:var(--warning)}
+.status-pill i,.connection-footer i{background:var(--success)}
+.badge{border-color:#087d9e;background:#07334b;color:#7cefff}
+.placeholder{border-color:#176184;background:linear-gradient(145deg,#09243c,#06182a)}
+.placeholder svg{color:#29dff2}
+
+/* Buttons: cyan primary, blue secondary; destructive states stay red */
+.ea-primary,.auth-submit,.ea-publish-card>button,
+button.primary,button[type=submit]:not(.danger):not(.destructive){
+ background:linear-gradient(120deg,#08cde9,#087fbd);
+ border:1px solid #21e1f5;
+ color:#021522;
+ box-shadow:0 0 18px #00c8ed32;
+ font-weight:800;
+}
+.ea-primary:hover,.auth-submit:hover,.ea-publish-card>button:hover,
+button.primary:hover,button[type=submit]:not(.danger):not(.destructive):hover{
+ background:linear-gradient(120deg,#42eaff,#079bd5);
+ box-shadow:0 0 22px #00d9f455;
+}
+.auth-submit{color:#031724}
+.auth-text-button,.auth-switch button{color:#3ce5f5}
+.ea-redesign-footer .ea-btn-gold{
+ border-color:#08d7ed;
+ background:linear-gradient(120deg,#18e3ed,#078acb);
+ color:#021522;
+ box-shadow:0 0 16px #00c9ec35;
+}
+.ea-redesign-footer .ea-btn-outline,.ea-redesign-footer button,
+.ea-redesign-footer .ea-btn-muted{
+ border-color:#17617f;background:#0a2b47;color:#d9f4ff;
+}
+.ea-redesign-footer button:hover{border-color:#10d8ef;background:#0b3b5b}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:2px solid #20dcf4;outline-offset:2px;
+}
+
+/* Inputs, selects and text areas across modules */
+input,select,textarea{
+ accent-color:#00cfe9;
+}
+input:not([type=checkbox]):not([type=radio]),
+select,textarea{
+ background-color:#04192b;
+ border-color:#20506c;
+ color:#edf9ff;
+}
+input::placeholder,textarea::placeholder{color:#6f94ab}
+input:focus,select:focus,textarea:focus{
+ border-color:#05cde8;
+ box-shadow:0 0 0 3px #00cde91c;
+ outline:none;
+}
+.auth-card,.auth-form input,.profile-form input,.user-search input{
+ background-color:#08213a;border-color:#1b5877;color:#f0faff;
+}
+.auth-shell{
+ background:radial-gradient(ellipse at 50% 0%,#075079 0%,#041a30 48%,#020d1b 100%);
+}
+.auth-card{border-color:#126384;box-shadow:0 24px 80px #0009,0 0 28px #00bde51a}
+.auth-form label,.profile-form label{color:#b9d6e7}
+
+/* Tables and data-dense views */
+table{color:#e5f5ff}
+th{color:#7dddf0;border-color:#174a67}
+td{color:#c4dbe9;border-color:#123a55}
+td:nth-child(3){color:#47e1d0}
+tr:hover td{background:#0b3450}
+.empty-table{color:#9ab8cb}
+.table-wrap{border-color:#164863}
+.user-search{border-color:#20506c;color:#83b9d0}
+.user-search input{background:transparent;border:0}
+
+/* Status colours */
+.status-pill,.status-online,.status-success,.success-text{color:var(--success)}
+.status-warning,.warning-text{color:var(--warning)}
+.status-error,.error-text,.danger-text{color:var(--danger)}
+.auth-error,.ea-redesign-alert.error{background:#3b1c2b;border-color:#9e4058;color:#ffb8c3}
+.auth-notice,.ea-redesign-alert.success{background:#073b3b;border-color:#078c82;color:#9af7e6}
+
+/* EA Builder retains its wizard layout, now in Ocean Blue */
+.ea-redesign-hero{
+ border-color:#087e9f;
+ background:radial-gradient(ellipse at 86% 10%,#00c9ed2b,transparent 38%),linear-gradient(110deg,#061c31,#05243d 64%,#06334d);
+ box-shadow:inset 0 1px #8cf5ff26,0 12px 28px #0005;
+}
+.ea-redesign-hero:after{border-color:#00d9f5;opacity:.38}
+.ea-redesign-mark{border-color:#05cde9;background:linear-gradient(145deg,#064260,#06182b);color:#32e7f5;box-shadow:0 0 22px #00cfff2c}
+.ea-redesign-title>span,.ea-redesign-flow{color:#54e7f5}
+.ea-redesign-steps>button.active{border-color:#00c9ef;background:linear-gradient(110deg,#075d8b,#073657);box-shadow:0 0 18px #078de855,inset 0 0 0 1px #57eaff44}
+.ea-redesign-steps>button.active>b{border-color:#28dff4;background:#07557a;color:white;box-shadow:0 0 14px #16cfff66}
+.ea-redesign-step-label,.ea-redesign-promo{color:#50e5f4}
+.ea-redesign-promo{border-color:#087b9c;background:linear-gradient(120deg,#073c58,#082039)}
+.ea-redesign-promo small{color:#a3c8da}
+.ea-panel-heading>span{border-color:#08cce8;background:#063d5b;color:#37e5f5;box-shadow:0 0 16px #00cfff30}
+.ea-redesign-chips button.selected{border-color:#05d4ed;background:linear-gradient(120deg,#075777,#07304a);color:#b7faff;box-shadow:0 0 12px #00d4ed24}
+.ea-redesign-info{border-color:#087da1;background:#062d48;color:#a9efff}
+.ea-number-card b,.ea-preview-rule>b,.ea-preview-card-title,.ea-redesign-saved h3{color:#43e2f2}
+.ea-preview-symbol{border-color:#08cde7;background:#07334d;color:#34e4f4}
+.ea-preview-version{background:#07518a;color:#bdeaff}
+.ea-preview-chart,.ea-mini-chart{border-color:#15516e;background-color:#04172a}
+.ea-publish-card{border-color:#087e9f;background:radial-gradient(circle at 50% 0,#00bde522,transparent 55%),#0a2943;color:#55e9f6}
+.ea-publish-card>div b{color:#55e9f6}
+.ea-preview-card-title span{background:#063b38;color:#65efbd}
+.ea-preview-tags span:first-child{border-color:#087eaa;background:#073b5c;color:#9deeff}
+.ea-preview-tabs>b{background:linear-gradient(120deg,#075c7e,#073b5c);color:#b8f7ff}
+.ea-saved-status{color:#65e8f4}
+.ea-saved-status span{background:#0bd8e9}
+.ea-redesign-footer{border-color:#17607d;background:#041a2bed}
+
+/* Common icon accents and scrollbars */
+svg{stroke-linecap:round;stroke-linejoin:round}
+*{scrollbar-color:#126181 #041526;scrollbar-width:thin}
+*::-webkit-scrollbar{width:8px;height:8px}
+*::-webkit-scrollbar-track{background:#041526}
+*::-webkit-scrollbar-thumb{background:#126181;border-radius:8px;border:2px solid #041526}
+*::-webkit-scrollbar-thumb:hover{background:#08a6c9}
+
+/* Avoid applying cyan to critical destructive actions */
+button.danger,button.destructive,.danger button,.delete-button{
+ background:#4a1d2a;border-color:#9e4058;color:#ffc0c8;
+}
+@media(max-width:650px){
+ .sidebar{background:linear-gradient(180deg,#061c31,#041426);border-color:#08749a}
+ .topbar{background:#041a2d;border-color:#08749a}
+}
