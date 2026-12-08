@@ -40,6 +40,20 @@ export default function EASubmissions({userId}:{userId:string}){
  const technical=(presentation.technical_review??details.technical_review??{}) as Details
  const files=(presentation.ea_files??details.file_names??{}) as Details
  const verification=String(testing.verification_status??testing.backtesting_report_status??'not_provided')
+ async function updateStatus(row:Submission,status:string,notes=''){
+  if(!supabase)return
+  setActionBusy(row.id);setError('')
+  const patch:Record<string,unknown>={status}
+  if(notes.trim())patch.review_notes=notes.trim()
+  if(['approved','rejected','published'].includes(status)){patch.reviewed_by=userId;patch.reviewed_at=new Date().toISOString()}
+  if(status==='published')patch.published_at=new Date().toISOString()
+  if(status==='draft')patch.published_at=null
+  const {error}=await supabase.from('ea_submissions').update(patch).eq('id',row.id)
+  setActionBusy('')
+  if(error){setError(error.message);return}
+  await load()
+ }
+ const filteredRows=rows.filter(row=>(filter==='all'||row.status===filter)&&(row.name+' '+row.developer+' '+row.category).toLowerCase().includes(search.toLowerCase()))
  return <div className="ea-submissions">
   <div className="ea-toolbar"><div><h2>Official EA management</h2><p>One record from draft and technical review through approval, pricing and publication.</p></div><button className="ea-primary" onClick={()=>{setEditing(null);setCreating(true)}}><Plus size={15}/> New Official EA</button></div>
   {error&&<div className="auth-error">{error}</div>}
