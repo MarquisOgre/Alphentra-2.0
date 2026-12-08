@@ -866,7 +866,7 @@ footer { font-size: 9px; }
 .strategy-lab .strategy-accordion-body section input,.strategy-lab .strategy-accordion-body section select{min-width:0;max-width:100%;min-height:36px;padding:8px 10px;border:1px solid #3a5063;border-radius:7px;background:#091522;color:#eaf2f8;font-size:11px}
 .strategy-lab .strategy-accordion-body section button{color:#d4e6ec}
 .strategy-lab .strategy-accordion-body section button:hover{border-color:#4c8a96;color:#9ae2f0}
-.strategy-lab .strategy-accordion-body section [class~="max-h-[560px]"]{max-height:360px}
+.strategy-lab .strategy-accordion-body section [class*="max-h-"]{max-height:360px}
 .strategy-lab .strategy-accordion-body section>div{min-width:0}
 .strategy-lab .strategy-accordion-body section [draggable=true]{border:1px solid #30465a;border-radius:8px;background:#0b1826;padding:9px}
 .strategy-lab .strategy-accordion-body section [draggable=true] p{margin:2px 0;color:#dce9f2}
@@ -1445,4 +1445,135 @@ body{min-width:320px}
  background:#062947!important;
  border-color:#075b80!important;
  color:#edf9ff!important;
+}
+
+
+
+/* ==========================================================
+   ALPHENTRA 2.0 GLOBAL DESIGN SYSTEM
+   Shared by customer Workspace and Admin. Ocean Blue palette.
+   ========================================================== */
+:root{
+ --app-bg:#001326;
+ --app-bg-raised:#001a33;
+ --app-surface:#062947;
+ --app-surface-2:#082e4d;
+ --app-surface-3:#0b3859;
+ --app-border:#075b80;
+ --app-border-strong:#087da0;
+ --app-text:#edf9ff;
+ --app-muted:#9fc2d8;
+ --app-cyan:#00d9f5;
+ --app-cyan-bright:#40eaff;
+ --app-turquoise:#00bfe0;
+ --app-success:#21d98b;
+ --app-warning:#ffc45c;
+ --app-danger:#ff6476;
+ color-scheme:dark;
+}
+html,body,#root{background:var(--app-bg);color:var(--app-text)}
+body{background:linear-gradient(145deg,#001326 0%,#00213d 54%,#00172c 100%);color:var(--app-text)}
+.workspace{background:transparent;color:var(--app-text)}
+.workspace>.sidebar{background:linear-gradient(180deg,#001d38,#00172c)!important;border-right:1px solid var(--app-border)!important}
+.workspace>.content{background:transparent;color:var(--app-text)}
+.workspace>.content>.topbar{background:linear-gradient(100deg,#001a33,#002744 58%,#001d36)!important;border-bottom:1px solid var(--app-border-strong)!important;color:var(--app-text)!important}
+.workspace>.content>.page{background:transparent;color:var(--app-text)}
+.page-section-header,.ea-catalogue-hero,.ea-redesign-hero{
+ background:linear-gradient(110deg,#063657 0%,#052947 60%,#034064 100%)!important;
+ border:1px solid var(--app-border-strong)!important;color:var(--app-text)!important;
+}
+.page-section-header-copy>span,.ea-redesign-title>span{color:var(--app-cyan-bright)!important}
+.page-section-header-copy h1,.page-section-header-copy p{color:var(--app-text)}
+.page-section-header-mark,.ea-catalogue-hero-icon,.ea-redesign-mark,.bridge-symbol,.empty-icon{
+ background:linear-gradient(145deg,#075071,#063657)!important;
+ border:1px solid var(--app-border-strong)!important;color:var(--app-cyan-bright)!important;
+}
+.sidebar nav button{color:#b8d3e5!important;background:transparent!important;border-color:transparent!important}
+.sidebar nav button:hover,.sidebar nav button.nav-active{
+ background:linear-gradient(100deg,#06466c,#075b80)!important;border-color:var(--app-cyan)!important;color:#effcff!important;
+ box-shadow:0 0 16px #00cdeb38!important;
+}
+.header-area-tabs button.selected{background:linear-gradient(120deg,#007da5,#00a9c9)!important;border:1px solid var(--app-cyan-bright)!important;color:#f2fdff!important}
+.workspace .content .topbar button{color:#dff8ff}
+.workspace .content .topbar button:hover{border-color:var(--app-cyan)!important}
+.workspace .content .topbar .wallet-connect,.workspace .content .topbar .wallet-connected-trigger,.workspace .content .topbar .account-trigger{
+ background:linear-gradient(145deg,#062e4b,#05233e)!important;border:1px solid #176184!important;color:#dff8ff!important;
+}
+.workspace .content .topbar .account-dropdown,.workspace .content .topbar .wallet-dropdown{
+ background:#062947!important;border:1px solid var(--app-border)!important;color:var(--app-text)!important;box-shadow:0 18px 50px #0008!important;
+}
+.workspace .content .topbar .account-dropdown button,.workspace .content .topbar .wallet-dropdown button{color:var(--app-text)!important}
+.workspace .content .topbar .account-dropdown button:hover,.workspace .content .topbar .wallet-dropdown button:hover{background:#0b3b5c!important}
+.workspace .content .topbar svg{color:var(--app-cyan-bright)}
+/* All shared panel/card families, including admin-only modules. */
+.workspace .page [class*="panel"],
+.workspace .page [class*="card"],
+.workspace .page [class*="metric"],
+.workspace .page [class*="stat"],
+.workspace .page [class*="tile"],
+.workspace .page [class*="accordion"],
+.workspace .page [class*="table-wrap"],
+.workspace .page .placeholder,
+.workspace .page .banner,
+.workspace .page .bridge-banner{
+ background-color:var(--app-surface)!important;
+ border-color:var(--app-border)!important;color:var(--app-text);
+}
+.workspace .page [class*="panel"],.workspace .page [class*="card"],.workspace .page [class*="metric"],.workspace .page [class*="stat"]{
+ background-image:linear-gradient(145deg,#082e4d 0%,#062947 72%,#05233e 100%)!important;
+}
+.workspace .page [class*="panel"] h1,.workspace .page [class*="panel"] h2,.workspace .page [class*="panel"] h3,
+.workspace .page [class*="card"] h1,.workspace .page [class*="card"] h2,.workspace .page [class*="card"] h3,
+.workspace .page [class*="panel"] b,.workspace .page [class*="card"] b{color:var(--app-text)}
+.workspace .page [class*="panel"] p,.workspace .page [class*="card"] p,.workspace .page [class*="stat"] small{color:var(--app-muted)}
+.workspace .page [class*="icon"],.workspace .page [class*="Icon"]{color:var(--app-cyan-bright)}
+/* Inputs and selects shared by customer and admin forms. */
+.workspace .page input:not([type=checkbox]):not([type=radio]):not([type=file]),
+.workspace .page select,.workspace .page textarea,
+.workspace .page .user-search input{
+ background:#001b32!important;border:1px solid #176184!important;color:var(--app-text)!important;
+}
+.workspace .page input::placeholder,.workspace .page textarea::placeholder{color:#789bb4!important}
+.workspace .page input:focus,.workspace .page select:focus,.workspace .page textarea:focus{
+ border-color:var(--app-cyan)!important;outline:none;box-shadow:0 0 0 3px #00cdeb24!important;
+}
+.workspace .page select option{background:#062947;color:var(--app-text)}
+/* Buttons: primary cyan, secondary ocean, destructive remains red. */
+.workspace .page button:not(.nav-active):not([class*="danger"]):not([class*="delete"]):not([class*="remove"]){
+ transition:background-color .16s,border-color .16s,color .16s,box-shadow .16s;
+}
+.workspace .page button[class*="primary"],.workspace .page button[type="submit"],
+.workspace .page .auth-submit,.workspace .page .ea-primary{
+ background:linear-gradient(120deg,#00d9f5,#078fc9)!important;border:1px solid #40eaff!important;color:#001a2b!important;
+}
+.workspace .page button[class*="secondary"],.workspace .page .ea-secondary{
+ background:linear-gradient(145deg,#0b3555,#08243e)!important;border:1px solid #176487!important;color:#def8ff!important;
+}
+.workspace .page button:disabled{opacity:.5;cursor:not-allowed}
+.workspace .page button[class*="primary"]:hover,.workspace .page button[type="submit"]:hover{filter:brightness(1.08);box-shadow:0 0 18px #00cdeb44!important}
+/* Tables and data grids. */
+.workspace .page table{background:transparent;color:var(--app-text)}
+.workspace .page thead,.workspace .page th{background:#063657!important;color:#bfefff!important;border-color:var(--app-border)!important}
+.workspace .page td{color:#d7eaf5!important;border-color:#164765!important}
+.workspace .page tbody tr:hover{background:#0a3552!important}
+.workspace .page hr,.workspace .page [class*="divider"]{border-color:#164765!important}
+/* Empty states, notices, menus, dialogs and footer. */
+.workspace .page [class*="empty"],.workspace .page .placeholder{
+ background:linear-gradient(145deg,#071f36,#061a2e)!important;border-color:#1b4c69!important;color:var(--app-muted)!important;
+}
+.workspace .page [role="dialog"],.workspace .page [class*="modal"],.workspace .page [class*="dropdown"]{
+ border-color:var(--app-border)!important;
+}
+.workspace .page .workspace-footer{
+ width:100%!important;align-self:stretch!important;position:static!important;
+ margin-top:28px!important;border-top:1px solid var(--app-border-strong)!important;
+ background:linear-gradient(90deg,#001a33,#052b49)!important;color:var(--app-muted)!important;
+}
+/* Preserve semantic status colours; only decorative legacy greens are themed cyan. */
+.workspace .page [class*="success"],.workspace .page [class*="active-status"]{color:var(--app-success)}
+.workspace .page [class*="warning"],.workspace .page [class*="pending"]{color:var(--app-warning)}
+.workspace .page [class*="error"],.workspace .page [class*="danger"]{color:var(--app-danger)}
+@media(max-width:650px){
+ .workspace>.content>.page{padding:20px 14px 0!important}
+ .workspace .page [class*="panel"],.workspace .page [class*="card"]{min-width:0}
 }
