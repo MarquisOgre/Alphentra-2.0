@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type DragEvent, type ReactNode } from "react";
 import { Activity, ArrowDown, ArrowUp, GripVertical, Plus, Search, ShieldCheck, Trash2, Zap } from "lucide-react";
-import { GlassCard } from "@/components/common/GlassCard";
-import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+
+const GlassCard = ({ children, className = "", ...props }: { children: ReactNode; className?: string; [key: string]: unknown }) => <section className={`rounded-xl border border-slate-700 bg-slate-900/40 ${className}`} {...props as any}>{children}</section>;
+const Badge = ({ children, className = "" }: { children: ReactNode; variant?: string; className?: string }) => <span className={`inline-flex rounded-md border border-slate-600 px-2 py-1 text-[10px] ${className}`}>{children}</span>;
+const Button = ({ children, className = "", ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) => <button className={`inline-flex items-center gap-2 rounded-lg border border-slate-600 px-3 py-2 text-xs ${className}`} {...props}>{children}</button>;
 
 export type StrategyCondition = {
   indicator: string;
@@ -379,7 +380,7 @@ function RuleLane({
       onDragEnter={onDragEnter}
       onDragLeave={onDragLeave}
       onDragOver={onDragOver}
-      onDrop={event => onDrop(event)}
+      onDrop={(event: DragEvent<HTMLDivElement>) => onDrop(event)}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-2">
