@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Activity, ArrowUpRight, Bell, Bot, Boxes, ClipboardCheck, CreditCard, Gauge, LayoutDashboard, LockKeyhole, Network, Package, Search, Settings, ShieldCheck, Users, Wallet, Workflow, ChevronDown, Copy, ExternalLink, RefreshCw, X, UserRound, CircleHelp, LogOut, Headset, Eye, CheckCircle2, FileCode2, SlidersHorizontal, BarChart3, Monitor } from 'lucide-react'
+import { Activity, ArrowUpRight, Bell, Bot, Boxes, ClipboardCheck, CreditCard, Gauge, LayoutDashboard, LockKeyhole, Network, Package, Search, Settings, ShieldCheck, Users, Wallet, Workflow, ChevronDown, Copy, ExternalLink, RefreshCw, X, UserRound, CircleHelp, LogOut, Headset, CheckCircle2, FileCode2, SlidersHorizontal, BarChart3, Monitor } from 'lucide-react'
 import { supabase } from './lib/supabase'
 import Marketplace from './Marketplace'
 import MarketplaceReview from './MarketplaceReview'
