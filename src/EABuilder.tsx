@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { Activity, ArrowLeft, ArrowRight, Check, Eye, FileCode2, Rocket, Save, ShieldCheck, SlidersHorizontal, Sparkles, Trash2, TrendingUp, Zap } from 'lucide-react'
 import { StrategyRuleBuilder, DEFAULT_EXECUTION_PLAN, type StrategyRuleDefinition } from './components/strategy/StrategyRuleBuilder'
 
@@ -56,6 +56,6 @@ export default function EABuilder({userId:_userId}:{userId:string}){
   </div>
  </main>
 }
-function PanelHeading({icon,title,subtitle}:{icon:React.ReactNode;title:string;subtitle:string}){return <div className="ea-panel-heading"><span>{icon}</span><div><h2>{title}</h2><p>{subtitle}</p></div></div>}
+function PanelHeading({icon,title,subtitle}:{icon:ReactNode;title:string;subtitle:string}){return <div className="ea-panel-heading"><span>{icon}</span><div><h2>{title}</h2><p>{subtitle}</p></div></div>}
 function NumberCard({label,suffix,value,onChange}:{label:string;suffix:string;value:number;onChange:(v:number)=>void}){return <label className="ea-number-card"><span>{label}</span><div><input type="number" min="0" max="100" step=".1" value={value} onChange={e=>onChange(Number(e.target.value))}/><b>{suffix}</b></div></label>}
 function PreviewRule({title,rows}:{title:string;rows:string[]}){return <div className="ea-preview-rule"><b>{title}</b>{rows.length?rows.map((x,i)=><small key={i}>{x}</small>):<small>Not configured yet</small>}</div>}
