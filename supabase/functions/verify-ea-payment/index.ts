@@ -98,7 +98,7 @@ Deno.serve(async (req: Request) => {
         .eq("user_id", authData.user.id)
         .maybeSingle(),
       db.from("platform_settings")
-        .select("treasury_wallet,alph_token_contract,usdt_token_contract,chain_id,payments_enabled")
+        .select("treasury_wallet,alph_token_contract,usdt_token_contract,alph_usd_price,chain_id,payments_enabled")
         .eq("id", "payments")
         .maybeSingle(),
     ]);
