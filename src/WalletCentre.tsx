@@ -47,7 +47,7 @@ export default function WalletCentre({address,chain,nativeBalance,onConnect,onRe
  ],[balances,assets[0].configured,assets[1].configured])
 
  function parseUnits(value:string,decimals:number):bigint{
-  if(!/^\\d+(\\.\\d*)?$/.test(value.trim()))throw new Error('Enter a valid positive token amount.')
+  if(!/^\d+(\.\d*)?$/.test(value.trim()))throw new Error('Enter a valid positive token amount.')
   const [whole,fraction='']=value.trim().split('.')
   if(fraction.length>decimals)throw new Error('Amount has more decimal places than this token supports.')
   return BigInt(whole)*10n**BigInt(decimals)+BigInt((fraction+'0'.repeat(decimals)).slice(0,decimals)||'0')
