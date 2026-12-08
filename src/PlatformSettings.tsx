@@ -1,0 +1,30 @@
+import { useEffect, useState } from 'react'
+import { AlertCircle, CheckCircle2, Copy, ExternalLink, RefreshCw, Save, ShieldCheck, Wallet } from 'lucide-react'
+import { supabase } from './lib/supabase'
+
+type SettingsRow={id:string;treasury_wallet:string;alph_token_contract:string|null;usdt_token_contract:string|null;chain_id:number;payments_enabled:boolean;updated_at:string|null}
+const initial:SettingsRow={id:'payments',treasury_wallet:'0x6241c1b3104bd641f52a96310604eE215A189Cc2',alph_token_contract:null,usdt_token_contract:null,chain_id:56,payments_enabled:false}
+const validAddress=(value:string)=>/^0x[a-fA-F0-9]{40}$/.test(value.trim())
+export default function PlatformSettings({userId}:{userId:string}){
+ const [form,setForm]=useState(initial),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('')
+ async function load(){if(!supabase){setError('Supabase is not configured.');setLoading(false);return}setLoading(true);setError('');const {data,error}=await supabase.from('platform_settings').select('id,treasury_wallet,alph_token_contract,usdt_token_contract,chain_id,payments_enabled,updated_at').eq('id','payments').maybeSingle();if(error)setError(error.message);else if(data)setForm(data as SettingsRow);setLoading(false)}
+ useEffect(()=>{void load()},[])
+ async function save(){setError('');setNotice('');if(!validAddress(form.treasury_wallet)){setError('Enter a valid 0x treasury wallet address.');return}for(const [label,value] of [['ALPH token',form.alph_token_contract],['USDT token',form.usdt_token_contract]] as const){if(value&&!validAddress(value)){setError(label+' contract must be a valid 0x address.');return}}if(!supabase)return;setSaving(true);const {error}=await supabase.from('platform_settings').update({treasury_wallet:form.treasury_wallet.trim(),alph_token_contract:form.alph_token_contract?.trim()||null,usdt_token_contract:form.usdt_token_contract?.trim()||null,chain_id:56,payments_enabled:form.payments_enabled,updated_by:userId,updated_at:new Date().toISOString()}).eq('id','payments');if(error)setError(error.message);else setNotice('Payment configuration saved successfully.');setSaving(false);await load()}
+ async function copy(value:string){try{await navigator.clipboard.writeText(value);setNotice('Address copied.')}catch{setError('Clipboard access is unavailable.')}}
+ return <div className="platform-settings">
+  <div className="platform-settings-hero"><div className="platform-settings-hero-icon"><Wallet size={23}/></div><div><span>PLATFORM CONFIGURATION</span><h2>Payments & Treasury</h2><p>Manage the official receiving wallet and token contracts used by Alphentra payment workflows.</p></div><div className="platform-settings-network"><i/> BNB SMART CHAIN · MAINNET</div></div>
+  {error&&<div className="platform-settings-alert error"><AlertCircle size={15}/>{error}</div>}{notice&&<div className="platform-settings-alert success"><CheckCircle2 size={15}/>{notice}</div>}
+  {loading?<div className="platform-settings-loading">Loading platform configuration…</div>:<>
+   <section className="platform-settings-card"><div className="platform-settings-card-head"><div><span>01 · RECEIVING ACCOUNT</span><h3>Treasury wallet</h3><p>Public wallet that receives platform payments on BNB Smart Chain.</p></div><span className="platform-settings-tag">PUBLIC ADDRESS</span></div>
+    <label>Official treasury address</label><div className="platform-settings-input-row"><input value={form.treasury_wallet} onChange={e=>setForm(v=>({...v,treasury_wallet:e.target.value}))} spellCheck={false}/><button type="button" onClick={()=>void copy(form.treasury_wallet)} title="Copy address"><Copy size={15}/></button><a href={'https://bscscan.com/address/'+form.treasury_wallet} target="_blank" rel="noreferrer" title="View on BscScan"><ExternalLink size={15}/></a></div><small>Confirmed by you as a BNB Smart Chain Mainnet address. Never enter a private key or seed phrase here.</small>
+   </section>
+   <section className="platform-settings-card"><div className="platform-settings-card-head"><div><span>02 · ACCEPTED ASSETS</span><h3>Token contracts</h3><p>Contract addresses used to identify genuine ALPH and USDT transfers.</p></div><span className="platform-settings-tag">BEP-20</span></div>
+    <label>ALPH token contract</label><input className="platform-settings-field" value={form.alph_token_contract??''} onChange={e=>setForm(v=>({...v,alph_token_contract:e.target.value||null}))} placeholder="0x… Enter deployed ALPH contract" spellCheck={false}/><small>Use the actual deployed ALPH BEP-20 contract address.</small>
+    <label>USDT token contract</label><input className="platform-settings-field" value={form.usdt_token_contract??''} onChange={e=>setForm(v=>({...v,usdt_token_contract:e.target.value||null}))} placeholder="0x… Enter official BSC USDT contract" spellCheck={false}/><small>Confirm the official BNB Smart Chain USDT contract before enabling payments.</small>
+   </section>
+   <section className="platform-settings-card platform-settings-toggle-card"><div><span>03 · CHECKOUT CONTROL</span><h3>Platform payments</h3><p>Keep disabled until both token contracts and the server-side payment verifier have been configured and tested.</p></div><button type="button" className={'platform-settings-toggle '+(form.payments_enabled?'enabled':'')} onClick={()=>setForm(v=>({...v,payments_enabled:!v.payments_enabled}))} aria-pressed={form.payments_enabled}><i/></button><b>{form.payments_enabled?'Enabled':'Disabled'}</b></section>
+   <div className="platform-settings-actions"><div><ShieldCheck size={15}/><span>Only Admin and Super Admin roles can save these settings.</span></div><button onClick={()=>void save()} disabled={saving}><Save size={15}/>{saving?'Saving…':'Save configuration'}</button></div>
+   <p className="platform-settings-updated">Last updated: {form.updated_at?new Date(form.updated_at).toLocaleString():'Not yet updated'} · Payments remain disabled until explicitly enabled.</p>
+  </>}
+ </div>
+}
