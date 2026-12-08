@@ -1680,3 +1680,33 @@ hr{border-color:#16445f!important}
 .workspace .content>.page>footer strong{
  color:#dff8ff!important;
 }
+
+
+
+/* Footer must remain in normal document flow; never cover or crop page content. */
+.workspace .content>.page{padding-bottom:24px!important}
+.workspace .content>.page>footer{
+ position:relative!important;
+ inset:auto!important;
+ left:auto!important;right:auto!important;bottom:auto!important;
+ z-index:auto!important;
+ width:100%!important;
+ min-height:48px!important;
+ margin:28px 0 0!important;
+ padding:13px 24px!important;
+ box-sizing:border-box!important;
+}
+@media(max-width:900px){
+ .workspace .content>.page>footer{
+  left:auto!important;right:auto!important;
+  padding:13px 20px!important;
+ }
+}
+@media(max-width:650px){
+ .workspace .content>.page{padding-bottom:18px!important}
+ .workspace .content>.page>footer{
+  position:relative!important;inset:auto!important;
+  margin-top:20px!important;padding:12px 14px!important;
+  min-height:44px!important;
+ }
+}
