@@ -1,5 +1,5 @@
-import type { Market } from "@/data/types";
-import { supabase } from "@/lib/supabase";
+type Market = { id:string; symbol:string; name:string; assetClass:string; price:number; change:number; changePct:number; volume:string; bid:number|null; ask:number|null; spread:number|null; isMarketOpen:boolean|null; marketCap:string; spark:number[]; aiSignal:"Neutral"; aiConfidence:number; providerStatus:MarketProviderStatus; providerSymbol:string|null };
+import { supabase } from "./supabase";
 
 export type LiveMarketQuote = {
   marketId: string;
