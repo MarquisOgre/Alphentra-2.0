@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { AlertCircle, CheckCircle2, Copy, ExternalLink, RefreshCw, Save, ShieldCheck, Wallet } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Copy, ExternalLink, Save, ShieldCheck, Wallet } from 'lucide-react'
 import { supabase } from './lib/supabase'
 
 type SettingsRow={id:string;treasury_wallet:string;alph_token_contract:string|null;usdt_token_contract:string|null;chain_id:number;payments_enabled:boolean;updated_at:string|null}
-const initial:SettingsRow={id:'payments',treasury_wallet:'0x6241c1b3104bd641f52a96310604eE215A189Cc2',alph_token_contract:null,usdt_token_contract:null,chain_id:56,payments_enabled:false}
+const initial:SettingsRow={id:'payments',treasury_wallet:'0x6241c1b3104bd641f52a96310604eE215A189Cc2',alph_token_contract:null,usdt_token_contract:null,chain_id:56,payments_enabled:false,updated_at:null}
 const validAddress=(value:string)=>/^0x[a-fA-F0-9]{40}$/.test(value.trim())
 export default function PlatformSettings({userId}:{userId:string}){
  const [form,setForm]=useState(initial),[loading,setLoading]=useState(true),[saving,setSaving]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('')
