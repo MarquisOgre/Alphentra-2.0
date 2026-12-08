@@ -197,6 +197,9 @@ export function StrategyRuleBuilder({
         <Badge variant="outline" className="border-primary/30 text-primary"><Activity className="mr-1 size-3" />Drag & drop</Badge>
       </div>
 
+      <details className="strategy-accordion" open>
+        <summary><span>01 · Indicators & trading rules</span><small>Choose indicators, define entry and exit conditions</small></summary>
+        <div className="strategy-accordion-body">
       <div className="grid gap-4 xl:grid-cols-[220px_minmax(0,1fr)]">
         <GlassCard className="h-fit bg-surface/40 p-3">
           <div className="mb-3 flex items-center justify-between">
@@ -279,6 +282,11 @@ export function StrategyRuleBuilder({
         </div>
       </div>
 
+        </div>
+      </details>
+      <details className="strategy-accordion">
+        <summary><span>02 · Risk & position sizing</span><small>Capital risk, stop loss, take profit and sizing</small></summary>
+        <div className="strategy-accordion-body">
       <GlassCard className="bg-surface/40 p-4">
         <div className="flex items-center gap-2"><ShieldCheck className="size-4 text-primary" /><p className="text-sm font-semibold">Risk & position sizing</p></div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
@@ -351,6 +359,13 @@ export function StrategyRuleBuilder({
           These action, order, session and account-level risk settings are saved as a strategy blueprint. They do not yet control the historical simulator, MT5 terminal or any trading account.
         </div>
       </GlassCard>
+        </div>
+      </details>
+      <details className="strategy-accordion">
+        <summary><span>03 · Execution preferences</span><small>Direction, order type, trading sessions and limits</small></summary>
+        <div className="strategy-accordion-body">
+      <GlassCard className="bg-surface/40 p-4">        </div>
+      </details>
     </div>
   );
 }
